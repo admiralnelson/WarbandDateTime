@@ -7,7 +7,7 @@ using TaleWorlds.CampaignSystem.SceneInformationPopupTypes;
 using TaleWorlds.Localization;
 using Debug = TaleWorlds.Library.Debug;
 
-namespace WarbandDateTime;
+namespace WarbandDateTime.Dates;
 
 /// <summary>
 /// Date text (docs/RESEARCH.md sections 6, 11, 12). Three independent parts; each one that cannot be attached

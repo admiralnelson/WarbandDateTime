@@ -6,6 +6,14 @@
   "eraBefore": "BC",
   "scaleFastForward": true,
   "maxFastForward": 15,
+  "rules": {
+    "scalePregnancyChance": true,
+    "pregnancyMonths": 9,
+    "tournaments": "vanillaDays",
+    "persuasionRetry": "vanillaDays",
+    "tradeAgreement": "vanillaDays",
+    "storyTimeLimit": "vanillaDays"
+  },
   "normal": { "daysInWeek": 7, "weeksInSeason": 13 },
   "fast": { "daysInWeek": 3, "weeksInSeason": 8 }
 }

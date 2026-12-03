@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace WarbandDateTime;
+namespace WarbandDateTime.Time;
 
 /// <summary>Game-free parts of the fast-forward scaling (docs/RESEARCH.md section 25).</summary>
 internal static class FastForwardMath

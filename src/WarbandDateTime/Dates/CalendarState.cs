@@ -1,7 +1,7 @@
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.Localization;
 
-namespace WarbandDateTime;
+namespace WarbandDateTime.Dates;
 
 /// <summary>
 /// The calendar of the running campaign: unit sizes captured when the campaign's time units are set, and the text

@@ -2,7 +2,7 @@ using System.Reflection;
 using TaleWorlds.CampaignSystem;
 using Debug = TaleWorlds.Library.Debug;
 
-namespace WarbandDateTime;
+namespace WarbandDateTime.Time;
 
 /// <summary>
 /// Scales the fast-forward speed with the year length (docs/RESEARCH.md section 25), so a calendar year takes the

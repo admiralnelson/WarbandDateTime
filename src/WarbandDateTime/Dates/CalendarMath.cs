@@ -1,4 +1,4 @@
-namespace WarbandDateTime;
+namespace WarbandDateTime.Dates;
 
 /// <summary>A date as shown to the player. <see cref="Year"/> can be zero or negative (before the era).</summary>
 internal readonly struct CalendarDate

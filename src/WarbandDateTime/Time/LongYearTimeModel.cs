@@ -1,7 +1,7 @@
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.GameComponents;
 
-namespace WarbandDateTime;
+namespace WarbandDateTime.Time;
 
 /// <summary>
 /// Lengthens the year by changing the number of weeks per season (docs/RESEARCH.md sections 20, 21, 26.1). Everything else is

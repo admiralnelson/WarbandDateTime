@@ -3,7 +3,7 @@ using System.Reflection;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.GameComponents;
 
-namespace WarbandDateTime;
+namespace WarbandDateTime.Time;
 
 /// <summary>
 /// Access to the parts of the campaign clock that are not public: the tick count inside a CampaignTime
@@ -73,4 +73,7 @@ internal static class GameClock
 
     /// <summary>Days in a week of the unmodded game for the current campaign (7, or 3 in Fast mode).</summary>
     public static int VanillaDaysInWeek() => new DefaultCampaignTimeModel().DaysInWeek;
+
+    /// <summary>Weeks in a season of the unmodded game for the current campaign (3, or 2 in Fast mode).</summary>
+    public static int VanillaWeeksInSeason() => new DefaultCampaignTimeModel().WeeksInSeason;
 }

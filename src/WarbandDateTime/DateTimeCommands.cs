@@ -30,8 +30,21 @@ public static class DateTimeCommands
         sb.Append(" day_text_patched=").Append(DatePatches.DayTextPatched);
         sb.Append(" year_sites=").Append(DatePatches.YearSitesPatched);
         sb.Append(" date_problems=").Append(DatePatches.Problems.Count);
-        sb.Append(" absolute_year_methods=").Append(AbsoluteYearPatches.MethodsPatched);
-        sb.Append(" absolute_year_problems=").Append(AbsoluteYearPatches.Problems.Count);
+        var absolute = RuleRegistry.Get<AbsoluteYearRule>();
+        sb.Append(" absolute_year_methods=").Append(absolute.MethodsPatched);
+        sb.Append(" absolute_year_problems=").Append(absolute.Problem == null ? 0 : 1);
+
+        // Rules (docs/RESEARCH.md section 28): what is attached, and the values in effect.
+        foreach (CalendarRule rule in RuleRegistry.All)
+            sb.Append(" rule_").Append(rule.Id).Append('=').Append(rule.Attached ? "on" : rule.NotApplicable ? "na" : "failed");
+        sb.Append(" rule_problems=").Append(RuleRegistry.All.Count(r => r.Problem != null));
+        RuleSettings rules = ActiveRules.Current;
+        sb.Append(" scale_pregnancy_chance=").Append(rules.ScalePregnancyChance);
+        sb.Append(" pregnancy_months=").Append(rules.PregnancyMonths.ToString(CultureInfo.InvariantCulture));
+        sb.Append(" policy_tournaments=").Append(rules.Tournaments);
+        sb.Append(" policy_persuasion=").Append(rules.PersuasionRetry);
+        sb.Append(" policy_trade=").Append(rules.TradeAgreement);
+        sb.Append(" policy_story=").Append(rules.StoryTimeLimit);
 
         Campaign? campaign = Campaign.Current;
         if (campaign == null)
@@ -46,7 +59,30 @@ public static class DateTimeCommands
         sb.Append(" year_offset=").Append(CalendarState.YearOffset);
         sb.Append(" fast_forward=").Append(campaign.SpeedUpMultiplier.ToString(CultureInfo.InvariantCulture));
         sb.Append(" fast_forward_state=").Append(FastForward.State);
+        sb.Append(" pregnancy_extra_days=").Append(PregnancyLengthRule.ExtraDays.ToString("0.###", CultureInfo.InvariantCulture));
+        sb.Append(" pregnancy_chance_factor=").Append(PregnancyChanceRule.Factor.ToString("0.#####", CultureInfo.InvariantCulture));
         sb.Append(" other_speed_mods=").Append(FastForward.OtherWriters.Count == 0 ? "none" : string.Join(",", FastForward.OtherWriters));
+        return sb.ToString();
+    }
+
+    /// <summary>
+    /// The week number the tournament rule uses on each day of one season, starting at the first day of the season
+    /// the campaign start lies in: one digit per day. With the vanilla cadence it reads 0000000111111122222220000...
+    /// </summary>
+    [CommandLineFunctionality.CommandLineArgumentFunction("tournament_weeks", "warbanddatetime")]
+    public static string TournamentWeeks(List<string> args)
+    {
+        Campaign? campaign = Campaign.Current;
+        if (campaign == null)
+            return "no campaign";
+        CampaignTime start = campaign.Models.CampaignTimeModel.CampaignStartTime;
+        CampaignTime seasonStart = start - CampaignTime.Days(start.GetDayOfSeason) - CampaignTime.Hours(start.GetHourOfDay);
+        var sb = new StringBuilder();
+        for (int day = 0; day < CampaignTime.DaysInSeason; day++)
+        {
+            CampaignTime time = seasonStart + CampaignTime.Days(day) + CampaignTime.Hours(1f);
+            sb.Append(TournamentCadenceRule.WeekOfSeason(ref time) % 10);
+        }
         return sb.ToString();
     }
 

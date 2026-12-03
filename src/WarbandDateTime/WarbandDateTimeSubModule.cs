@@ -19,7 +19,7 @@ public sealed class WarbandDateTimeSubModule : MBSubModuleBase
             Debug.Print($"{BirthdayStore.LogPrefix} config: {warning}");
         BirthdayStore.Apply();
         DatePatches.Apply();
-        AbsoluteYearPatches.Apply();
+        RuleRegistry.AttachAll();
     }
 
     /// <summary>

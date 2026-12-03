@@ -3,7 +3,7 @@ using HarmonyLib;
 using TaleWorlds.CampaignSystem;
 using Debug = TaleWorlds.Library.Debug;
 
-namespace WarbandDateTime;
+namespace WarbandDateTime.Time;
 
 /// <summary>
 /// Keeps saves in vanilla form (docs/RESEARCH.md section 20.2, rule 3). Hero birthdays and death days are the only
@@ -35,6 +35,7 @@ internal static class BirthdayStore
     public static int VanillaDaysInYear { get; private set; }
     public static int CurrentDaysInYear { get; private set; }
     public static int VanillaDaysInWeek { get; private set; }
+    public static int VanillaWeeksInSeason { get; private set; }
     public static bool Scaled => VanillaDaysInYear > 0 && CurrentDaysInYear > 0 && VanillaDaysInYear != CurrentDaysInYear;
 
     // Counters for warbanddatetime.status and the in-game tests.
@@ -107,6 +108,7 @@ internal static class BirthdayStore
 
             VanillaDaysInYear = GameClock.VanillaDaysInYear();
             VanillaDaysInWeek = GameClock.VanillaDaysInWeek();
+            VanillaWeeksInSeason = GameClock.VanillaWeeksInSeason();
             CurrentDaysInYear = CampaignTime.DaysInYear;
             CalendarState.Refresh(campaign, VanillaDaysInYear);
             FastForward.Apply(campaign, VanillaDaysInYear, CurrentDaysInYear);

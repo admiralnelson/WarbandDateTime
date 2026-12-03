@@ -1,4 +1,4 @@
-namespace WarbandDateTime;
+namespace WarbandDateTime.Time;
 
 /// <summary>
 /// Game-free arithmetic for the year length (docs/RESEARCH.md section 20). Campaign time is a tick count and a day
