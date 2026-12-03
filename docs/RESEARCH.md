@@ -1266,3 +1266,41 @@ that 4 and 9 years; the long calendar calls it less than three years: the insult
 
 A game update or another mod can add such a constant. The in-game test `date_text` fails when any log entry is dated
 after today, which catches the log case; other uses would need the grep again.
+
+## 25. Fast-forward scaled with the year (2026-12-03)
+
+A longer year makes everything counted in years take longer in real time (4.33 times with 364 days). To let the
+calendar pass as fast as in vanilla when the player wants it to, the fast-forward speed is raised by the same factor.
+
+Game facts:
+
+- `Campaign.SpeedUpMultiplier` (`Campaign.cs:377`) is a public property, default 4. `TickMapTime` (`:810-841`)
+  multiplies the frame time by it in the fast-forward modes. It is not saved, and it is set to 4 in the constructor
+  and again in the load callback (`:610`), so it has to be set for every campaign start and load.
+- The game's own console command `campaign.set_campaign_speed_multiplier` limits it to 15 outside development mode
+  (`CampaignCheats.cs:2590-2610`).
+
+Implementation (`FastForward`, `FastForwardMath`): when the time units are set, the multiplier becomes
+`min(maxFastForward, 4 * DaysInYear / vanillaDaysInYear)`: 15 for the 364-day year (17.3 uncapped), 8 for a 168-day
+year, 15 for Fast mode's 96 days. Nothing is patched and nothing is saved. Settings: `scaleFastForward` (default
+true), `maxFastForward` (default 15, the game's own limit).
+
+The mod leaves the multiplier alone when something else controls it:
+
+- another loaded assembly whose image names the setter: `set_SpeedUpMultiplier` as a member reference, or
+  `SpeedUpMultiplier` as a string literal (reflection). Checked once per session by a byte search of the assembly
+  files of non-game assemblies. Reading the property does not count.
+- the value is already not 4 when the mod looks.
+
+Better Time (github.com/OrderWOPower/BetterTime, read 2026-12-03) is the known case: it has no Harmony patch and
+only assigns `campaign.SpeedUpMultiplier` from its buttons and hotkeys (defaults 4, 8 and 16) and compares it with
+its own setting to highlight a button. It would be detected by the member reference; this was not run with Better
+Time installed. Of the 36 workshop mods on the development machine none writes the property (grep over their DLLs).
+
+Measured in game (run `20261203-100200`, default profile): one game day takes 6.1 to 6.4 real seconds at the scaled
+multiplier of 15 (5.3 in theory) and 20.7 seconds without the mod (20 in theory). All tests of the three phases
+still pass at that speed.
+
+Effect: with the cap at 15, a 364-day year takes 32 minutes of fast-forward (vanilla: 28). Everything counted in days
+also runs 3.75 times faster during fast-forward, so parties cross the map that much faster while it is on; normal
+speed (1x) is unchanged.

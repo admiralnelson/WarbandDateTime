@@ -22,6 +22,10 @@ internal sealed class YearUnitsTest : SingleStepTest
             ("time_model", campaign.Models.CampaignTimeModel.GetType().FullName));
         ctx.True("life_death_cycle_enabled", !CampaignOptions.IsLifeDeathCycleDisabled);
 
+        // Fast-forward: scaled with the year by the mod, the vanilla 4 without it (RESEARCH section 25).
+        float wantSpeed = float.Parse(ctx.Job.Get("expect_fast_forward", "4"), System.Globalization.CultureInfo.InvariantCulture);
+        ctx.Result("fast_forward_multiplier", wantSpeed, campaign.SpeedUpMultiplier, Math.Abs(campaign.SpeedUpMultiplier - wantSpeed) < 0.01f);
+
         // Start time: the registered model against a fresh default model. Only comparable when the units are the
         // vanilla ones (the default model's formula uses the current units); the phases compare start_hours instead.
         double start = campaign.Models.CampaignTimeModel.CampaignStartTime.ToHours;
@@ -50,6 +54,9 @@ internal sealed class YearUnitsTest : SingleStepTest
         ctx.Result("mod_reports_year", ctx.Job.ExpectDaysInYear.ToString(),
             status.TryGetValue("days_in_year", out string? d) ? d : null, d == ctx.Job.ExpectDaysInYear.ToString());
         ctx.Result("mod_errors", "0", status.TryGetValue("errors", out string? e) ? e : null, e == "0");
+        // No other loaded mod writes the multiplier in this run, so the mod must have scaled it itself.
+        ctx.Result("fast_forward_state", "scaled", status.TryGetValue("fast_forward_state", out string? ff) ? ff : null, ff == "scaled",
+            ("other_speed_mods", status.TryGetValue("other_speed_mods", out string? others) ? others : null));
         ctx.Info("check_ages", ModAccess.CheckAgesText());
         // A loaded save must have been converted; a new campaign has nothing to convert.
         int converted = ModAccess.StatusInt("converted_on_load");

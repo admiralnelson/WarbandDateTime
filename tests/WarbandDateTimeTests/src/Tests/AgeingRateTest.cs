@@ -20,6 +20,7 @@ internal sealed class AgeingRateTest : ITest
     {
         var before = new Dictionary<string, float>(StringComparer.Ordinal);
         double startHours = 0;
+        var realClock = new System.Diagnostics.Stopwatch();
 
         yield return Step.Once("snapshot", () =>
         {
@@ -27,11 +28,19 @@ internal sealed class AgeingRateTest : ITest
             startHours = CampaignTime.Now.ToHours;
             foreach (Hero hero in Campaign.Current.AliveHeroes)
                 before[hero.StringId] = hero.Age;
+            realClock.Restart();
         });
         yield return TimeDriver.Advance(ctx, Hours, 300);
         yield return Step.Once("assert", () =>
         {
+            realClock.Stop();
             double days = (CampaignTime.Now.ToHours - startHours) / CampaignTime.HoursInDay;
+            // One game day is 80 real seconds at 1x (RESEARCH section 1.4), so 80 / multiplier at fast-forward. The
+            // band is wide: frames and the first hourly ticks after a load are not even.
+            double perDay = realClock.Elapsed.TotalSeconds / days;
+            double wantPerDay = 80.0 / Campaign.Current.SpeedUpMultiplier;
+            ctx.Result("real_seconds_per_game_day", Math.Round(wantPerDay, 1), Math.Round(perDay, 1),
+                perDay > 0.5 * wantPerDay && perDay < 2.0 * wantPerDay, ("multiplier", Campaign.Current.SpeedUpMultiplier));
             float expected = (float)(days / ctx.Job.ExpectDaysInYear);
             // Ages are single precision around 30 to 100 years, so allow a few units in the last place.
             const float tolerance = 0.0005f;

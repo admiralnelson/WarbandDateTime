@@ -42,6 +42,9 @@ public static class DateTimeCommands
         sb.Append(" save_getter_calls=").Append(BirthdayStore.SaveGetterCalls);
         sb.Append(" errors=").Append(BirthdayStore.Errors + DatePatches.Errors);
         sb.Append(" year_offset=").Append(CalendarState.YearOffset);
+        sb.Append(" fast_forward=").Append(campaign.SpeedUpMultiplier.ToString(CultureInfo.InvariantCulture));
+        sb.Append(" fast_forward_state=").Append(FastForward.State);
+        sb.Append(" other_speed_mods=").Append(FastForward.OtherWriters.Count == 0 ? "none" : string.Join(",", FastForward.OtherWriters));
         return sb.ToString();
     }
 

@@ -109,6 +109,7 @@ internal static class BirthdayStore
             VanillaDaysInWeek = GameClock.VanillaDaysInWeek();
             CurrentDaysInYear = CampaignTime.DaysInYear;
             CalendarState.Refresh(campaign, VanillaDaysInYear);
+            FastForward.Apply(campaign, VanillaDaysInYear, CurrentDaysInYear);
             HeroesConvertedOnLoad = 0;
             SaveGetterCalls = 0;
 

@@ -3,6 +3,8 @@
   "dateText": true,
   "era": "AD",
   "eraBefore": "BC",
+  "scaleFastForward": true,
+  "maxFastForward": 15,
   "normal": { "daysInWeek": 7, "weeksInSeason": 13 },
   "fast": { "daysInWeek": 4, "weeksInSeason": 6 }
 }

@@ -383,6 +383,7 @@ function Invoke-Phase($Plan) {
         "acceleration=$(if ($Fast) { 'fast' } else { 'default' })"
         "expect_assemblies=$ExpectAssemblies"
         "expect_start_date=$startDate"
+        "expect_fast_forward=$(if ($Plan.ExpectMod) { $fastForward } else { 4 })"
         "days_to_new_year=$daysToNewYear"
     )
 
@@ -575,6 +576,9 @@ try {
     if (-not $known.ContainsKey($longDays)) { Stop-Harness 2 "No expected start date for a $longDays-day year; add it to the runner script." }
     $startDate = $known[$longDays][0]
     $daysToNewYear = $known[$longDays][1]
+    # Fast-forward multiplier the mod must set: vanilla 4 scaled with the year, limited by maxFastForward.
+    $fastForward = 4
+    if ($cfg.scaleFastForward) { $fastForward = [Math]::Max(4, [Math]::Min([double]$cfg.maxFastForward, 4.0 * $longDays / $VanillaDaysInYear)) }
     if (-not $cfg.longYear -or $longDays -eq $VanillaDaysInYear) {
         Stop-Harness 2 "Module\warbanddatetime.json does not enable a long year ($longDays days); the phases would have nothing to compare."
     }

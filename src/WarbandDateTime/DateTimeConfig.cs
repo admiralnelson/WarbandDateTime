@@ -39,6 +39,15 @@ internal sealed class DateTimeConfig
     /// <summary>Text after a year before year 1.</summary>
     [JsonProperty("eraBefore")] public string EraBefore { get; set; } = "BC";
 
+    /// <summary>
+    /// Raise the fast-forward speed with the year length, so a calendar year takes the real time it takes in the
+    /// unmodded game. Skipped when another mod controls the speed.
+    /// </summary>
+    [JsonProperty("scaleFastForward")] public bool ScaleFastForward { get; set; } = true;
+
+    /// <summary>Upper limit of the fast-forward multiplier. 15 is the limit of the game's own console command.</summary>
+    [JsonProperty("maxFastForward")] public float MaxFastForward { get; set; } = 15f;
+
     /// <summary>Normal acceleration: 7 x 13 x 4 = 364 days.</summary>
     [JsonProperty("normal")] public YearShape Normal { get; set; } = new(7, 13);
 
@@ -106,6 +115,11 @@ internal static class DateTimeConfigLoader
         {
             warnings.Add("fast: daysInWeek and weeksInSeason must be 1..100; using the default");
             parsed.Fast = defaults.Fast;
+        }
+        if (float.IsNaN(parsed.MaxFastForward) || parsed.MaxFastForward < FastForwardMath.VanillaMultiplier || parsed.MaxFastForward > 128f)
+        {
+            warnings.Add("maxFastForward must be 4..128; using the default");
+            parsed.MaxFastForward = defaults.MaxFastForward;
         }
         parsed.Era ??= "";
         parsed.EraBefore ??= "";
