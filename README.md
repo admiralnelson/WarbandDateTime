@@ -1,18 +1,30 @@
 # WarbandDateTime
 
-A Mount & Blade II: Bannerlord mod that shows campaign dates as `3 January 1085` instead of `Summer 1, 1084`, with
-seasons on the real-world months and a nine-month pregnancy.
+A Mount & Blade II: Bannerlord mod that shows campaign dates as `3 January 1085 AD` instead of `Summer 1, 1084`, with
+seasons on the real-world months, a nine-month pregnancy, and an API other mods can use to set the era, month names,
+start date and pregnancy length, and to convert to and from `System.DateTime`.
 
-Status: research only. No code yet.
+Status: research only. No mod code yet.
 
 ## Design in short
 
-- The 84-day year, seasons, ageing and day and night are not changed. Only the date text is.
-- One week is one month (12 months of 7 days). Spring starts on 1 March.
-- Pregnancy is extended to nine months by postponing delivery, not by changing stored due dates.
-- The mod stores nothing in the save. It can be added to a running campaign and removed again.
+- The year is lengthened to 364 game days, so one game day is one calendar day, sunrise changes the date, and age
+  matches the calendar. Ageing takes about 4.3 times longer in play time than in vanilla.
+- The year length is a setting (84, 168, 336 or 364 days). With 84 days a month has 7 days and nothing else changes.
+- Saves stay in vanilla form: only hero birthdays depend on the year length, and they are converted on save and
+  load. The mod can be added to a running campaign and removed again without a conversion step.
+- Pregnancy is nine months, by postponing delivery, not by changing stored due dates.
+- The era text ("AD"), month names and word order are settings, and other mods can set them through
+  `WarbandDateTime.Api`.
+- The mod adds no data of its own to the save.
 
-## Docs
+## Contents
 
 - [docs/RESEARCH.md](docs/RESEARCH.md): how campaign time works in the game, the options considered, the chosen
-  design, patch points, save compatibility, and what is still unverified.
+  design, every place the game shows a date, the API, save compatibility, and what is still open or unverified.
+- [tools/DateSiteScan](tools/DateSiteScan/Program.cs): IL scan that lists every place the game turns a campaign time
+  into text. Run it again after a game update: `dotnet run Program.cs -- "<game install path>"`.
+
+## Licence
+
+GPLv3, see [LICENSE](LICENSE). Section 16 of the research notes lists one open decision about API-only use.
