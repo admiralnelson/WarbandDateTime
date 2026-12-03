@@ -1201,3 +1201,28 @@ submodule's `OnGameLoaded`:
   Not checked: whether every hero is in one of those two lists.
 
 Risks 3 and 4 (round trip, loading without the mod) need a prototype.
+
+## 23. Prototype and in-game result (2026-12-03)
+
+`src/WarbandDateTime` implements section 20.2 only: `LongYearTimeModel` (week and season length, vanilla start tick),
+`BirthdayStore` (the three Harmony patches and the conversion on load), `YearMath`, a JSON config and the two
+console commands. No date text, no pregnancy or tournament changes, no public API yet.
+
+The unattended in-game run (`docs/TESTING.md`, run `20261203-085818`) passed in all three phases. It settles the
+open points of sections 20.6 and 22 for normal acceleration mode and the Native + SandBoxCore + Sandbox module set:
+
+| Point | Result |
+|---|---|
+| 20.6 #1: the save system uses the patched getters | confirmed at run time: 2 calls per hero on every save |
+| 20.6 #2: the load conversion runs before ages are read | the `CampaignTime.Initialize` postfix converted all 1,731 heroes on each load; no age out of range afterwards |
+| 20.6 #3: load, save, load keeps ages | largest difference 0 within one process |
+| 20.6 #4: a save made with the mod loads in the unmodded game | confirmed without the mod and without Harmony: largest age difference 0.0000076 year |
+| Adding the mod to a vanilla save | confirmed: largest age difference 0.0000038 year |
+| Rule 1: same start tick | `CampaignStartTime` identical in all phases |
+| 22: every hero is in `AliveHeroes` or `DeadOrDisabledHeroes` | no hero missing or with a wrong age in any phase, which a hero outside those lists would have shown |
+| Ageing speed | 1/364 year per game day with the mod, 1/84 without |
+| 20.3: console command | `warbanddatetime.status` is registered and callable |
+
+Still unverified: Fast mode (section 21), a campaign with the life and death cycle disabled, StoryMode and NavalDLC,
+a save that moves after years of play (the year number and the story time limit, section 20.2), and another mod
+that replaces `CampaignTimeModel`.

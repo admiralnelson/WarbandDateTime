@@ -1,0 +1,5 @@
+{
+  "longYear": true,
+  "normal": { "daysInWeek": 7, "weeksInSeason": 13 },
+  "fast": { "daysInWeek": 4, "weeksInSeason": 6 }
+}

@@ -1,0 +1,131 @@
+# WarbandDateTime automated testing
+
+Layer 2 is a port of Ironflesh's in-game harness (`D:\Reverse Engineer\Ironflesh\docs\TESTING.md`,
+`tests/IronfleshTests`, `tools/Invoke-IronTest.ps1`): runner, menu driver, scripted character creation and the
+runner script. That document holds the launch, load-order and API research; it is not repeated here.
+
+## 1. Two layers
+
+| Layer | What | Command |
+|---|---|---|
+| 1. Offline | `YearMath` (the birthday rescale), `DateTimeConfigLoader.Parse`, shipped JSON in sync with `DateTimeConfig` | `dotnet test tests/WarbandDateTime.Tests` |
+| 2. In game | the long year in a real campaign, and saves moving between the modded and the unmodded game | `tools\Invoke-DateTest.cmd` |
+
+## 2. What layer 2 proves
+
+The design keeps saves in vanilla form (`docs/RESEARCH.md` section 20.2): hero birthdays are scaled to the long year
+in memory and to the vanilla year in the save file. The run checks this with three unattended launches that hand a
+save to each other:
+
+| Phase | Modules | What it does |
+|---|---|---|
+| `long1` | Harmony, Native, SandBoxCore, Sandbox, WarbandDateTime, tests | new campaign, one game day, save, reload |
+| `vanilla` | Native, SandBoxCore, Sandbox, tests | loads the save of `long1` **without the mod and without Harmony**, one game day, save, reload |
+| `long2` | as `long1` | loads the save of `vanilla`, one game day, save, reload |
+
+Each phase writes every hero's age at the moment it saves (`ages_<phase>.json` in the run folder). The next phase
+compares its own ages with that file right after loading, before any game time passes. So:
+
+- `vanilla` passing means a save made with the mod is a valid vanilla save (RESEARCH 20.6, risk 4).
+- `long2` passing means the mod can be added to a vanilla save.
+- The reload inside each phase is the same-process round trip (risk 3).
+
+A later phase is not run when an earlier one did not pass.
+
+## 3. Running layer 2
+
+```powershell
+# full run: unit tests, build, deploy both modules, three launches, collect, restore
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\Invoke-DateTest.ps1
+# first phase only
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\Invoke-DateTest.ps1 -Phases long1
+# show the plan without writing, building, deploying or launching anything
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\Invoke-DateTest.ps1 -DryRun -SkipBuild -SkipUnitTests
+# after a runner that died without its finally block
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\Invoke-DateTest.ps1 -RestorePending
+```
+
+Other parameters: `-Tests`, `-TimeoutMinutes` (per phase, default 20), `-GameDir`, `-Configuration Debug|Release`,
+`-SkipBuild`, `-SkipUnitTests`, `-KeepTestModule`, `-KeepSaves`.
+
+**Before a run:** close Bannerlord and start Steam (Harmony is a workshop module and is only found through Steam).
+Each launch takes the screen with the game window.
+
+**What the script touches:**
+
+- `Modules\WarbandDateTime` (redeployed) and `Modules\WarbandDateTimeTests` (created, removed afterwards). Both are
+  our own folders; a junction or symlink there is refused.
+- `Documents\Mount and Blade II Bannerlord\Configs\BannerlordConfig.txt`: `AutoSaveInterval=-1`, so the campaign
+  never overwrites the user's autosave slots. `engine_config.txt`: `display_mode = 1`. Both files are backed up into
+  the run folder first and always restored in `finally`; `out/test-runs/pending-restore.txt` marks an unfinished
+  restore.
+- `Documents\Mount and Blade II Bannerlord\Game Saves\wdt_test_<run>_long1.sav`, `..._vanilla.sav`, `..._long2.sav`:
+  written by the phases and deleted at the end. Only files whose name starts with the prefix of the current run are
+  deleted. `-KeepSaves` keeps them.
+- Nothing else.
+
+**Results:** `out/test-runs/<yyyyMMdd-HHmmss>/` holds `harness.log`, `summary.txt`, the config backups, the three
+`ages_*.json` files and one folder per phase with `job.txt`, `results.jsonl` (one JSON object per line: `result`,
+`info`, `fail`, `stage`, `summary`), `done.txt` (`PASS`/`FAIL`), `summary.txt` and copies of that launch's `rgl_log`,
+`rgl_log_errors`, `watchdog_log` and new crash dumps. Exit code 0 = every phase passed, 1 = test failures,
+2 = incomplete (timeout, crash, no summary, preflight or harness error), 3 = build or unit-test failure.
+
+## 4. The test module
+
+`tests/WarbandDateTimeTests` (net472, game references `Private=false`). Without `WARBANDDATETIME_TEST_JOB` it does
+nothing. It has **no reference to `WarbandDateTime.dll`**, because the `vanilla` phase starts the game without it;
+`ModAccess` reaches the mod by reflection through its public console command class (`DateTimeCommands.Status`,
+`CheckAges`).
+
+- `src/Runner/`: job file, JSON-lines writer, step runner. Ported from Ironflesh. Added: the job keys `phase`,
+  `expect_mod`, `expect_days_in_year`, `load_save`, `ages_in`, `save_as`, `ages_out`, and one setup group
+  (`TestSetup.Campaign`) that starts a new campaign or loads `load_save`.
+- `src/Driver/MenuDriver.cs`, `CreationDriver.cs`: ported unchanged except for the removed custom-battle and
+  hit-point parts. `LoadSavedGame` calls `MBSaveLoad.LoadSaveGameData` directly, so no "module mismatch" dialog can
+  block the run.
+- `src/Driver/TimeDriver.cs`: stops the campaign clock, or runs it for a number of game hours with
+  `UnstoppableFastForward`.
+- `src/Tests/AgeSnapshot.cs`: every hero's age (living and dead), the current campaign time and the campaign start
+  time in hours; writes, reads and compares. Tolerance 0.002 year.
+
+## 5. Tests
+
+Run order in every phase: the menu test, then the campaign group.
+
+| Test | Checks |
+|---|---|
+| `harness_loaded` | the mod assembly and Harmony are loaded exactly when the phase expects them; with the mod: one copy, from `Modules\WarbandDateTime`, patches attached, long year on, no config warnings |
+| `ages_match_previous_phase` | first in the campaign group, clock stopped: same campaign time, same start time, no hero missing or added, alive state kept, every age equal to the previous phase's file. Skipped with an info line in `long1` |
+| `year_units` | `CampaignTime.DaysInYear` is 364 with the mod and 84 without; life and death cycle enabled; living heroes exist, all ages within 0..max age, median age between 20 and 55; without the mod the start time equals the default model's; with the mod: no errors, and heroes were converted on load exactly when a save was loaded |
+| `ageing_rate` | after one game day every living hero aged `1 / DaysInYear` years |
+| `save_roundtrip` | writes the ages file, saves, checks the save went through the patched getters (with the mod), ends the game, loads the save and compares every age again |
+
+## 6. Not covered
+
+Fast acceleration mode (96-day year), a campaign with the life and death cycle disabled, a campaign played for
+years before the save moves, StoryMode and NavalDLC module sets, another mod that replaces `CampaignTimeModel`, and
+everything the prototype does not implement yet (date text, pregnancy, tournaments, the public API).
+
+## 7. Runs
+
+### `20261203-085818`: PASS, all three phases 5/5
+
+About 5.5 minutes for the three launches (112 s, 108 s, 113 s), clean exits, configs restored, the three test saves
+and the test module removed.
+
+| Phase | Year | Result |
+|---|---|---|
+| `long1` | 364 days (`LongYearTimeModel`) | new campaign: 1,724 living heroes, none out of range, median age 30. One game day adds 0.00275 year (1/364). Save: 3,444 calls of the patched getters for 1,731 heroes. Reload: 1,731 heroes converted, largest age difference 0 |
+| `vanilla` | 84 days (`DefaultCampaignTimeModel`), mod and Harmony not loaded | loads the `long1` save: same campaign time, same start time, 1,731 heroes compared, none missing, largest age difference 0.0000076 year. One game day adds 0.0119 year (1/84). Save and reload: difference 0 |
+| `long2` | 364 days | loads the `vanilla` save: 1,731 heroes converted, largest age difference 0.0000038 year. One game day adds 0.00275 year. Save (3,447 getter calls) and reload: difference 0 |
+
+Also seen: `warbanddatetime.status` is found by the console (`CommandLineFunctionality.CallFunction`), and the
+campaign start time is 2,185,856.999 hours in all three phases (the vanilla value, including its single-precision
+rounding).
+
+### `20261203-085207`: `long1` only, PASS 5/5
+
+First run. It waited three minutes on the engine's "enable safe mode?" dialog, because `engine_config.txt` had
+`safely_exited = 0` from an earlier session, until the dialog was answered by hand. The script now sets
+`safely_exited = 1` before every launch (the file is backed up and restored), and the second run started without
+the dialog.

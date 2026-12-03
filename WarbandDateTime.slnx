@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/WarbandDateTime/WarbandDateTime.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/WarbandDateTime.Tests/WarbandDateTime.Tests.csproj" />
+    <Project Path="tests/WarbandDateTimeTests/WarbandDateTimeTests.csproj" />
+  </Folder>
+</Solution>

@@ -4,7 +4,8 @@ A Mount & Blade II: Bannerlord mod that shows campaign dates as `3 January 1085 
 seasons on the real-world months, a nine-month pregnancy, and an API other mods can use to set the era, month names,
 start date and pregnancy length, and to convert to and from `System.DateTime`.
 
-Status: research only. No mod code yet.
+Status: prototype. The long year and the save conversion work and pass the in-game tests; date text, pregnancy,
+tournaments and the API are not written yet.
 
 ## Design in short
 
@@ -22,6 +23,9 @@ Status: research only. No mod code yet.
 
 - [docs/RESEARCH.md](docs/RESEARCH.md): how campaign time works in the game, the options considered, the chosen
   design, every place the game shows a date, the API, save compatibility, and what is still open or unverified.
+- [docs/TESTING.md](docs/TESTING.md): the offline tests and the unattended in-game run (`tools/Invoke-DateTest.cmd`), which moves a
+  save between the modded and the unmodded game and compares every hero age.
+- `src/WarbandDateTime`, `Module/`: the mod. `deploy.ps1` builds it and copies it into the game.
 - [tools/DateSiteScan](tools/DateSiteScan/Program.cs): IL scan that lists every place the game turns a campaign time
   into text. Run it again after a game update: `dotnet run Program.cs -- "<game install path>"`.
 

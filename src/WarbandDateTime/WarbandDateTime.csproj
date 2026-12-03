@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Bannerlord 1.5.7 runs on .NET Framework 4.7.2; the language version is independent of it. -->
+    <TargetFramework>net472</TargetFramework>
+    <AssemblyName>WarbandDateTime</AssemblyName>
+    <RootNamespace>WarbandDateTime</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <!-- The build writes straight into the module folder that deploy.ps1 copies into the game. -->
+    <OutputPath>$(MSBuildThisFileDirectory)..\..\Module\bin\Win64_Shipping_Client\</OutputPath>
+    <DebugType>portable</DebugType>
+
+    <!-- Override with -p:GameDir=... or the BANNERLORD_DIR environment variable. -->
+    <GameDir Condition="'$(GameDir)' == '' and '$(BANNERLORD_DIR)' != ''">$(BANNERLORD_DIR)</GameDir>
+    <GameDir Condition="'$(GameDir)' == ''">D:\steam\steamapps\common\Mount &amp; Blade II Bannerlord</GameDir>
+    <BannerlordBin>$(GameDir)\bin\Win64_Shipping_Client</BannerlordBin>
+
+    <!-- Bannerlord.Harmony (Steam Workshop 2859188632). Override with -p:HarmonyDir=... ; never copied into our
+         module (Private=false). -->
+    <HarmonyDir Condition="'$(HarmonyDir)' == ''">$(GameDir)\..\..\workshop\content\261550\2859188632\bin\Win64_Shipping_Client</HarmonyDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="WarbandDateTime.Tests" />
+  </ItemGroup>
+
+  <!-- Game assemblies: compile against them, never copy them (Private=false). -->
+  <ItemGroup>
+    <Reference Include="TaleWorlds.CampaignSystem" HintPath="$(BannerlordBin)\TaleWorlds.CampaignSystem.dll" Private="false" />
+    <Reference Include="TaleWorlds.Core" HintPath="$(BannerlordBin)\TaleWorlds.Core.dll" Private="false" />
+    <Reference Include="TaleWorlds.DotNet" HintPath="$(BannerlordBin)\TaleWorlds.DotNet.dll" Private="false" />
+    <Reference Include="TaleWorlds.Library" HintPath="$(BannerlordBin)\TaleWorlds.Library.dll" Private="false" />
+    <Reference Include="TaleWorlds.MountAndBlade" HintPath="$(BannerlordBin)\TaleWorlds.MountAndBlade.dll" Private="false" />
+    <Reference Include="TaleWorlds.ObjectSystem" HintPath="$(BannerlordBin)\TaleWorlds.ObjectSystem.dll" Private="false" />
+    <Reference Include="Newtonsoft.Json" HintPath="$(BannerlordBin)\Newtonsoft.Json.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(HarmonyDir)\0Harmony.dll" Private="false" />
+  </ItemGroup>
+
+</Project>
