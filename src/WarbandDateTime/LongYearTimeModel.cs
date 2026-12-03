@@ -4,7 +4,7 @@ using TaleWorlds.CampaignSystem.GameComponents;
 namespace WarbandDateTime;
 
 /// <summary>
-/// Lengthens the year by changing the week and season length (docs/RESEARCH.md sections 20-21). Everything else is
+/// Lengthens the year by changing the number of weeks per season (docs/RESEARCH.md sections 20, 21, 26.1). Everything else is
 /// the default model. The start tick stays the vanilla one (rule 1 in section 20.2), so "Day N", the tick phases and
 /// every absolute time in a save mean the same with and without the mod.
 /// </summary>
@@ -15,7 +15,7 @@ internal sealed class LongYearTimeModel : DefaultCampaignTimeModel
     public LongYearTimeModel(DateTimeConfig config) => _config = config;
 
     private YearShape Shape
-        => Campaign.Current.Options.AccelerationMode == GameAccelerationMode.Fast ? _config.Fast : _config.Normal;
+        => _config.ShapeFor(Campaign.Current.Options.AccelerationMode == GameAccelerationMode.Fast);
 
     public override int DaysInWeek => Shape.DaysInWeek;
 

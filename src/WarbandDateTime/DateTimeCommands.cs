@@ -19,9 +19,11 @@ public static class DateTimeCommands
         sb.Append("patches_ready=").Append(BirthdayStore.Ready);
         if (BirthdayStore.Problem != null)
             sb.Append(" problem=\"").Append(BirthdayStore.Problem).Append('"');
-        sb.Append(" long_year=").Append(config.LongYear);
-        sb.Append(" config_normal=").Append(config.Normal.DaysInWeek).Append('x').Append(config.Normal.WeeksInSeason);
-        sb.Append(" config_fast=").Append(config.Fast.DaysInWeek).Append('x').Append(config.Fast.WeeksInSeason);
+        sb.Append(" long_year=").Append(config.UsesLongYear);
+        sb.Append(" mode=").Append(config.Mode);
+        YearShape n = config.ShapeFor(false), f = config.ShapeFor(true);
+        sb.Append(" shape_normal=").Append(n.DaysInWeek).Append('x').Append(n.WeeksInSeason);
+        sb.Append(" shape_fast=").Append(f.DaysInWeek).Append('x').Append(f.WeeksInSeason);
         sb.Append(" config_warnings=").Append(DateTimeConfigLoader.Warnings.Count);
         sb.Append(" date_text=").Append(config.DateText);
         sb.Append(" tostring_patched=").Append(DatePatches.ToStringPatched);

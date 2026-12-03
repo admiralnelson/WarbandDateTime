@@ -121,6 +121,18 @@ not implemented yet (pregnancy, tournaments, the public API).
 
 ## 7. Runs
 
+### 2026-12-03, mode presets: both modes PASS in normal and Fast acceleration, three phases each, 6/6 per phase
+
+| Mode | Profile | Run | Year with the mod | New campaign starts | Fast-forward, one game day |
+|---|---|---|---|---|---|
+| fun | `default` | `20261203-105450` | 168 days (7 x 6) | 8 April 1084 AD | 8x, 10.6 s |
+| fun | `fast` | `20261203-110016` | 48 days (3 x 4) | 3 April 1084 AD | 8x, 11.2 s |
+| canonical | `default` | `20261203-110539` | 364 days (7 x 13) | 17 May 1084 AD | 15x, 6.3 s |
+| canonical | `fast` | `20261203-111105` | 96 days (3 x 8) | 7 March 1084 AD | 15x, 6.1 s |
+
+Ages equal across the three phases in all four (largest difference 0.0000076 year). `-Mode fun|canonical` writes the
+mode into the deployed copy of `warbanddatetime.json`.
+
 ### 2026-12-03, fast-forward scaling: all four profiles PASS, three phases each, 6/6 tests per phase
 
 | Profile | Run | One game day (with mod / vanilla / with mod) |

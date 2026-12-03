@@ -5,7 +5,7 @@ namespace WarbandDateTime.Tests;
 public class ConfigTests
 {
     [Fact]
-    public void Defaults_are_364_and_96_days()
+    public void Custom_fields_default_to_364_and_96_days()
     {
         var config = new DateTimeConfig();
         Assert.True(config.LongYear);
@@ -22,6 +22,7 @@ public class ConfigTests
         var defaults = new DateTimeConfig();
         Assert.Empty(warnings);
         Assert.Equal(defaults.LongYear, shipped.LongYear);
+        Assert.Equal(defaults.Mode, shipped.Mode);
         Assert.Equal(defaults.DateText, shipped.DateText);
         Assert.Equal(defaults.Era, shipped.Era);
         Assert.Equal(defaults.EraBefore, shipped.EraBefore);
@@ -42,7 +43,7 @@ public class ConfigTests
         Assert.Empty(warnings);
         Assert.False(config.LongYear);
         Assert.Equal(12, config.Normal.WeeksInSeason);
-        Assert.Equal(6, config.Fast.WeeksInSeason);     // missing part keeps its default
+        Assert.Equal(8, config.Fast.WeeksInSeason);     // missing part keeps its default
     }
 
     [Theory]

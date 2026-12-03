@@ -1389,3 +1389,21 @@ seeds (`DefaultTargetScoreCalculatingModel:106`, `DefaultTradeAgreementModel:224
 3. Rows 6 to 9: keep the vanilla day counts (recommended by the principle in 26.2), or let "a season" and "a year"
    mean the longer season and year.
 4. The Fast-mode presets of 26.1 (48 and 96 days with a 3-day week).
+
+## 27. Mode presets implemented (2026-12-03)
+
+`warbanddatetime.json` has `mode`: `fun` (default), `canonical`, `vanilla` or `custom` (section 26.1). The week keeps
+its vanilla length in every preset; the earlier Fast preset with a 4-day week is gone. Decision recorded from the
+user: Fun and Canonical are the two modes, Canonical being the fit for large-map total conversions (a map on the
+scale of 1257 AD), where one conquest is long enough for a generation to matter. Fun is the default.
+
+Run in game for both modes in normal and Fast acceleration (`docs/TESTING.md`, runs `105450` to `111105`): year
+length, start date, date text, fast-forward multiplier, ageing rate and the save moving to and from the unmodded game
+all pass.
+
+Not implemented yet from section 26.3: rows 1, 2 and 5 to 10 (pregnancy chance and length, tournaments, persuasion
+retries, trade agreement and peace durations, the story mode limit). The three open decisions of 26.5 other than the
+default mode are still open; the plan is to use the recommended options unless told otherwise.
+
+For a total conversion that wants its own start year, the public API needs a way to set the mode and the year
+shown at the campaign start; today that year is derived from the vanilla start (section 20.2 rule 2).

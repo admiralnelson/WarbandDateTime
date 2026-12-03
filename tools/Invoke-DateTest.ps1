@@ -42,6 +42,10 @@ param(
     #   naval    story + NavalDLC loaded
     [ValidateSet('default', 'fast', 'story', 'naval')]
     [string]$Profile = 'default',
+    # Year preset of the mod (docs/RESEARCH.md section 26.1). It is written into the deployed copy of
+    # warbanddatetime.json only; the file in the repository keeps its default.
+    [ValidateSet('fun', 'canonical')]
+    [string]$Mode = 'fun',
     # Phases to run, in order. A later phase loads the save of the one before it, so a subset must be a prefix.
     [string[]]$Phases = @('long1', 'vanilla', 'long2'),
     # Test names, or 'all'. Applied to every phase.
@@ -380,6 +384,7 @@ function Invoke-Phase($Plan) {
         "save_as=$($Plan.SaveAs)"
         "ages_out=$($Plan.AgesOut)"
         "profile=$Profile"
+        "expect_mode=$Mode"
         "acceleration=$(if ($Fast) { 'fast' } else { 'default' })"
         "expect_assemblies=$ExpectAssemblies"
         "expect_start_date=$startDate"
@@ -565,14 +570,20 @@ try {
     elseif ($RestorePending) { Write-Step 'nothing to restore'; exit 0 }
 
     if ($DryRun) { Write-Step 'DRY RUN: no file is written, nothing is built, deployed or launched.' 'Yellow' }
-    Write-Step "profile $Profile, phases [$($phaseList -join ',')], tests [$($testList -join ',')], timeout $TimeoutMinutes min per phase, game $GameDir"
+    Write-Step "mode $Mode, profile $Profile, phases [$($phaseList -join ',')], tests [$($testList -join ',')], timeout $TimeoutMinutes min per phase, game $GameDir"
 
     # The year length the mod phases must show, from the config that gets deployed.
     $cfg = Get-Content -LiteralPath $modConfig -Raw | ConvertFrom-Json
-    $shape = $(if ($Fast) { $cfg.fast } else { $cfg.normal })
-    $longDays = [int]$shape.daysInWeek * [int]$shape.weeksInSeason * 4
+    # Days in a year per mode: normal acceleration, Fast acceleration (DateTimeConfig.ShapeFor).
+    $modeDays = @{ 'fun' = @(168, 48); 'canonical' = @(364, 96) }[$Mode]
+    $longDays = $(if ($Fast) { $modeDays[1] } else { $modeDays[0] })
     # Where a new campaign starts (docs/RESEARCH.md sections 20.4, 21.2). Known for the shipped year lengths only.
-    $known = @{ 364 = @('17 May 1084 AD', 228); 96 = @('7 March 1084 AD', 74) }
+    $known = @{
+        364 = @('17 May 1084 AD', 228)      # canonical
+        96  = @('7 March 1084 AD', 74)      # canonical, Fast acceleration
+        168 = @('8 April 1084 AD', 119)     # fun
+        48  = @('3 April 1084 AD', 34)      # fun, Fast acceleration
+    }
     if (-not $known.ContainsKey($longDays)) { Stop-Harness 2 "No expected start date for a $longDays-day year; add it to the runner script." }
     $startDate = $known[$longDays][0]
     $daysToNewYear = $known[$longDays][1]
@@ -648,6 +659,9 @@ try {
     }
     else {
         Copy-ModuleFolder $modSource $modTarget
+        $deployedConfig = Join-Path $modTarget 'warbanddatetime.json'
+        $cfg.mode = $Mode
+        [IO.File]::WriteAllText($deployedConfig, ($cfg | ConvertTo-Json -Depth 5), (New-Object System.Text.UTF8Encoding($false)))
         Write-Step "deployed $modTarget"
         $testModDeployed = $true       # set before the copy: a half-finished copy must be cleaned up too
         Copy-ModuleFolder $testModSource $testModTarget

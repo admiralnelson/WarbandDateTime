@@ -48,6 +48,8 @@ internal sealed class HarnessLoadedTest : SingleStepTest
         ctx.Info("status", ModAccess.StatusText());
         ctx.Result("patches_ready", "True", status.TryGetValue("patches_ready", out string? ready) ? ready : null,
             ready == "True");
+        string wantMode = ctx.Job.Get("expect_mode", "fun");
+        ctx.Result("mode", wantMode, status.TryGetValue("mode", out string? gotMode) ? gotMode : null, gotMode == wantMode);
         ctx.Result("long_year_enabled", "True", status.TryGetValue("long_year", out string? on) ? on : null, on == "True");
         ctx.Result("config_warnings", "0", status.TryGetValue("config_warnings", out string? w) ? w : null, w == "0");
         ctx.Result("tostring_patched", "True", status.TryGetValue("tostring_patched", out string? ts) ? ts : null, ts == "True");

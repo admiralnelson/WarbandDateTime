@@ -9,9 +9,10 @@ module and option profiles; pregnancy, tournaments and the API are not written y
 
 ## Design in short
 
-- The year is lengthened to 364 game days, so one game day is one calendar day, sunrise changes the date, and age
-  matches the calendar. Ageing takes about 4.3 times longer in play time than in vanilla.
-- The year length is a setting (84, 168, 336 or 364 days). With 84 days a month has 7 days and nothing else changes.
+- Two year presets: **Fun** (default, 168 days, 14-day months, twice as slow as vanilla in everything counted in
+  years) and **Canonical** (364 days, real month lengths, 4.3 times as slow; meant for large-map mods). Fast-forward
+  is raised with the year so a calendar year passes in about half an hour, as in vanilla.
+- `mode` in `Module/warbanddatetime.json` picks the preset; `vanilla` keeps the 84-day year and changes only the text.
 - Saves stay in vanilla form: only hero birthdays depend on the year length, and they are converted on save and
   load. The mod can be added to a running campaign and removed again without a conversion step.
 - Pregnancy is nine months, by postponing delivery, not by changing stored due dates.

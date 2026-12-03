@@ -33,9 +33,9 @@ public sealed class WarbandDateTimeSubModule : MBSubModuleBase
             return;
 
         DateTimeConfig config = DateTimeConfigLoader.Current;
-        if (!config.LongYear)
+        if (!config.UsesLongYear)
         {
-            Debug.Print($"{BirthdayStore.LogPrefix} longYear is off: vanilla year length");
+            Debug.Print($"{BirthdayStore.LogPrefix} mode {config.Mode}, longYear {config.LongYear}: vanilla year length");
             return;
         }
         // Without the save conversion a longer year would change every hero's age, so it is refused.

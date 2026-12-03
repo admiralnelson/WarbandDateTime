@@ -1,4 +1,5 @@
 {
+  "mode": "fun",
   "longYear": true,
   "dateText": true,
   "era": "AD",
@@ -6,5 +7,5 @@
   "scaleFastForward": true,
   "maxFastForward": 15,
   "normal": { "daysInWeek": 7, "weeksInSeason": 13 },
-  "fast": { "daysInWeek": 4, "weeksInSeason": 6 }
+  "fast": { "daysInWeek": 3, "weeksInSeason": 8 }
 }

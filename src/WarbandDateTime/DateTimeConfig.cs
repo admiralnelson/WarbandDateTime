@@ -21,13 +21,27 @@ internal sealed class YearShape
 }
 
 /// <summary>
-/// Settings (docs/RESEARCH.md sections 20-21). The defaults live here; Module/warbanddatetime.json restates them.
+/// Settings (docs/RESEARCH.md sections 20, 21, 25, 26). The defaults live here; Module/warbanddatetime.json restates
+/// them.
 /// </summary>
 internal sealed class DateTimeConfig
 {
     public const string FileName = "warbanddatetime.json";
+    public const string ModeFun = "fun", ModeCanonical = "canonical", ModeVanilla = "vanilla", ModeCustom = "custom";
 
-    /// <summary>When false the mod leaves the year length alone.</summary>
+    /// <summary>
+    /// Year length preset (section 26.1). The week keeps its vanilla length in every preset (7 days, 3 in Fast
+    /// acceleration mode); only the number of weeks per season changes.
+    /// <list type="bullet">
+    /// <item><c>fun</c>: 168-day year, 14-day months (48 days and 4-day months in Fast mode).</item>
+    /// <item><c>canonical</c>: 364-day year, real month lengths (96 days and 8-day months in Fast mode).</item>
+    /// <item><c>vanilla</c>: the game's own 84-day year; only the date text changes (7-day months).</item>
+    /// <item><c>custom</c>: the <c>normal</c> and <c>fast</c> values below.</item>
+    /// </list>
+    /// </summary>
+    [JsonProperty("mode")] public string Mode { get; set; } = ModeFun;
+
+    /// <summary>When false the mod leaves the year length alone, whatever the mode says.</summary>
     [JsonProperty("longYear")] public bool LongYear { get; set; } = true;
 
     /// <summary>When false the vanilla "Summer 1, 1084" text stays.</summary>
@@ -48,11 +62,26 @@ internal sealed class DateTimeConfig
     /// <summary>Upper limit of the fast-forward multiplier. 15 is the limit of the game's own console command.</summary>
     [JsonProperty("maxFastForward")] public float MaxFastForward { get; set; } = 15f;
 
-    /// <summary>Normal acceleration: 7 x 13 x 4 = 364 days.</summary>
+    /// <summary>Mode custom, normal acceleration. Default 7 x 13 x 4 = 364 days.</summary>
     [JsonProperty("normal")] public YearShape Normal { get; set; } = new(7, 13);
 
-    /// <summary>Fast acceleration: 4 x 6 x 4 = 96 days.</summary>
-    [JsonProperty("fast")] public YearShape Fast { get; set; } = new(4, 6);
+    /// <summary>Mode custom, Fast acceleration. Default 3 x 8 x 4 = 96 days.</summary>
+    [JsonProperty("fast")] public YearShape Fast { get; set; } = new(3, 8);
+
+    /// <summary>True when the mod replaces the year length for campaigns.</summary>
+    [JsonIgnore] public bool UsesLongYear => LongYear && Mode != ModeVanilla;
+
+    /// <summary>Week and season length for the mode, in normal or Fast acceleration.</summary>
+    public YearShape ShapeFor(bool fastAcceleration)
+    {
+        switch (Mode)
+        {
+            case ModeFun: return fastAcceleration ? new YearShape(3, 4) : new YearShape(7, 6);
+            case ModeCanonical: return fastAcceleration ? new YearShape(3, 8) : new YearShape(7, 13);
+            case ModeVanilla: return fastAcceleration ? new YearShape(3, 2) : new YearShape(7, 3);
+            default: return fastAcceleration ? Fast : Normal;
+        }
+    }
 }
 
 internal static class DateTimeConfigLoader
@@ -105,6 +134,15 @@ internal static class DateTimeConfigLoader
         }
         if (parsed == null)
             return defaults;
+
+        string mode = (parsed.Mode ?? "").Trim().ToLowerInvariant();
+        if (mode != DateTimeConfig.ModeFun && mode != DateTimeConfig.ModeCanonical
+            && mode != DateTimeConfig.ModeVanilla && mode != DateTimeConfig.ModeCustom)
+        {
+            warnings.Add("mode '" + parsed.Mode + "' is not fun, canonical, vanilla or custom; using " + defaults.Mode);
+            mode = defaults.Mode;
+        }
+        parsed.Mode = mode;
 
         if (parsed.Normal == null || !parsed.Normal.IsValid)
         {
