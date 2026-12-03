@@ -1304,3 +1304,88 @@ still pass at that speed.
 Effect: with the cap at 15, a 364-day year takes 32 minutes of fast-forward (vanilla: 28). Everything counted in days
 also runs 3.75 times faster during fast-forward, so parties cross the map that much faster while it is on; normal
 speed (1x) is unchanged.
+
+## 26. Modes "Fun" and "Canonical", and every game rule that depends on the week, season or year (2026-12-03)
+
+Written before any of it is coded. Nothing in this section is implemented except where it says so.
+
+### 26.1 The two modes
+
+| Mode | Year | Week × weeks per season | Month | Slower than vanilla | New campaign starts | Fast-forward |
+|---|---|---|---|---|---|---|
+| Fun | 168 days | 7 × 6 | 14 days (two weeks) | 2× | 8 April 1084 | 8× |
+| Canonical | 364 days | 7 × 13 | 28 to 31 days | 4.33× | 17 May 1084 | 15× (17.3 capped) |
+| (vanilla, for reference) | 84 days | 7 × 3 | 7 days with the mod's date text | 1× | 1 June 1084 | 4× |
+
+Because saves are kept in vanilla form (section 20.2), a campaign can change mode between two sessions; ages are
+kept and the year number shown jumps (section 20.2 table).
+
+Dynasty pace, from `tools/DynastySim` (one player couple, 20,000 runs each, the game's formulas, with the tuning of
+26.3 rows 1 and 2): first child adult after 1,553 days in vanilla, 3,161 in Fun, 6,849 in Canonical; children per
+mother 6.1, 5.8 and 5.8. Without that tuning the same couple has 7.9 children in Fun and 10.4 in Canonical.
+
+Proposed rule for Fast acceleration mode: **the week keeps its vanilla length in every preset** (7 days, or 3 in Fast
+mode), and only the number of weeks per season changes. Then nothing that runs weekly changes (26.4). The current
+Fast preset uses a 4-day week (4 × 6) and should become 3 × 8, which is the same 96-day year and the same start date.
+
+| Fast-mode preset | Year | Week × weeks per season | Month | Start |
+|---|---|---|---|---|
+| Fun | 48 days | 3 × 4 | 4 days | 3 April 1084 |
+| Canonical | 96 days | 3 × 8 | 8 days | 7 March 1084 |
+| (vanilla Fast) | 24 days | 3 × 2 | 2 days | 1 June 1084 |
+
+### 26.2 Principle
+
+A longer year should change what the year means, not how the game plays day to day:
+
+- **Follows the year (scaled):** biology (age, pregnancy, old-age death, education by age), the seasons and the
+  weather, and the calendar text.
+- **Keeps its vanilla length in days:** cooldowns and durations of game mechanics, and anything with a cadence
+  (tournaments). A player should not wait four times longer to retry a persuasion because the calendar is longer.
+
+Rows marked "decision" below are where this principle and "a year is a year" disagree.
+
+### 26.3 Year and season
+
+Found by grep over every use of `Years`, `YearsFromNow`, `ToYears`, `ToSeasons`, `Elapsed*`, `DaysInYear`,
+`DaysInSeason`, `WeeksInSeason`, `GetWeekOfSeason` in the decompile. Days are given as vanilla / Fun / Canonical.
+
+| # | Rule | Code | Unpatched effect | Plan |
+|---|---|---|---|---|
+| 1 | Chance of pregnancy per day | `DefaultPregnancyModel.GetDailyChanceOfPregnancyForHero` | fertile years have 2× / 4.33× more days: 7.9 and 10.4 children per mother instead of 6.1 | divide the chance by `DaysInYear / vanillaDaysInYear` (model subclass or postfix) |
+| 2 | Pregnancy length | `PregnancyDurationInDays` = 36 | 36 days = 2.6 months in Fun, 1.2 months in Canonical | 9 months = `0.75 * DaysInYear` (63 / 126 / 273 days) through the postpone patch (section 8.4a) |
+| 3 | Death of old age | `DefaultHeroDeathProbabilityCalculationModel:22` | none: the yearly chance is already spread over `DaysInYear` | nothing |
+| 4 | Education stages | `EducationCampaignBehavior:539`, `birthday + Years(age)` | follow age | nothing |
+| 5 | **Tournaments** | `DefaultTournamentModel.GetTournamentStartChance:26`: a town may start one only when `hash(town) % 3 == GetWeekOfSeason` | the test can only be true in weeks 0 to 2 of a season. Vanilla: every town is eligible 7 days in every 21. Fun (6 weeks): all tournaments start in the first 21 days of a season, then 21 days with none. Canonical (13 weeks): 21 days with, 70 days without | compare with `GetWeekOfSeason % 3` (call swap in that method): every town is again eligible 7 days in every 21 |
+| 6 | Persuasion retry: courtship | `RomanceCampaignBehavior:188`, `ElapsedSeasonsUntilNow < 1` | 21 / 42 / 91 days | keep 21 days (call swap to a vanilla-season getter) |
+| 7 | Persuasion retry: defection | `LordDefectionCampaignBehavior:896`, same test | 21 / 42 / 91 days | keep 21 days |
+| 8 | Trade agreement length | `DefaultTradeAgreementModel:280`, `Years(1)` | 84 / 168 / 364 days | keep 84 days (vanilla-unit `Years`, as in section 24.1) |
+| 9 | Peace barter duration | `DiplomaticBartersBehavior:181`, `LordConversationsCampaignBehavior:2446`, `Years(1)` | 84 / 168 / 364 days | keep 84 days; what the duration is used for was not traced yet |
+| 10 | **Story mode time limit** (decision) | `FirstPhase.FirstPhaseEndTime` = start + `Years(20)`, the due date of the first-phase quests | 1,680 / 3,360 / 7,280 days | recommended: keep 1,680 days. The due date is stored in the quests, so a mode change would otherwise leave old and new quests with different limits; and removing the mod after long play would not hit the limit at once (section 20.2). The other choice is "20 years is 20 years" |
+| 11 | Log retention | 5 entries `Years(4)`, `CharacterBornLogEntry` `Years(27)`; the others are in days (the game itself writes `Days(1680)` and `Days(84)` elsewhere) | kept 2× / 4.33× longer | leave |
+| 12 | Incident "never again" cooldown | 69 incidents with `Years(1000)` | even longer | leave |
+| 13 | `LordsNeedsTutorIssue` age window | `:142`, `23 - 200 / DaysInYear` | 21 / 22 / 23 | leave |
+| 14 | Seasons, snow, rain | `DefaultMapWeatherModel` (section 3) | a winter lasts 21 / 42 / 91 days | intended |
+| 15 | Two season-gated incidents, village rumors, map sound | section 3 | follow the season | intended |
+| 16 | End-of-game statistics "N years, N seasons, N days" | `GameOverStatsProvider` | uses the current units | leave |
+| 17 | Absolute year constants | section 24.1 | fixed | done |
+| 18 | Fast-forward | section 25 | scaled | done |
+
+### 26.4 Week (only matters if a preset changes the week length)
+
+All of these keep working unchanged when the week stays 7 days (3 in Fast mode), which is why 26.1 fixes it:
+the weekly campaign tick (`Campaign.cs:757`), notable respawn (`NotablesCampaignBehavior:170`), alley recruitment
+and its weekly random seed (`AlleyCampaignBehavior:75-79`), board-game champion reset (`BoardGameCampaignBehavior:927`),
+the one-week defection retry (`LordDefectionCampaignBehavior:882`), caravan ambush clean-up
+(`CaravanAmbushIssueBehavior:827`), prisoner ransom growth per week (`SetPrisonerFreeBarterable:41`), weekly random
+seeds (`DefaultTargetScoreCalculatingModel:106`, `DefaultTradeAgreementModel:224`), the conspiracy peace offers
+(`DefeatTheConspiracyQuestBehavior:239`) and the NavalDLC "sister returns in 3 weeks" timer
+(`NavalStorylineCampaignBehavior:859`).
+
+### 26.5 Open decisions
+
+1. Which mode is the default: Fun (recommended for a public release) or Canonical.
+2. Row 10, the story mode limit: 1,680 days in every mode (recommended), or 20 calendar years.
+3. Rows 6 to 9: keep the vanilla day counts (recommended by the principle in 26.2), or let "a season" and "a year"
+   mean the longer season and year.
+4. The Fast-mode presets of 26.1 (48 and 96 days with a 3-day week).
