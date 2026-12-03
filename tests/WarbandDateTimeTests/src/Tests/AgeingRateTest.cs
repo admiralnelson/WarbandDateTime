@@ -39,8 +39,11 @@ internal sealed class AgeingRateTest : ITest
             // band is wide: frames and the first hourly ticks after a load are not even.
             double perDay = realClock.Elapsed.TotalSeconds / days;
             double wantPerDay = 80.0 / Campaign.Current.SpeedUpMultiplier;
-            ctx.Result("real_seconds_per_game_day", Math.Round(wantPerDay, 1), Math.Round(perDay, 1),
-                perDay > 0.5 * wantPerDay && perDay < 2.0 * wantPerDay, ("multiplier", Campaign.Current.SpeedUpMultiplier));
+            // Informational: real time also depends on the machine and on anything that holds the map clock (a map
+            // notification, another party engaging the player), so it is not a pass condition. The multiplier itself
+            // is asserted in year_units.
+            ctx.Info("real_seconds_per_game_day", Math.Round(perDay, 1), ("in_theory", Math.Round(wantPerDay, 1)),
+                ("multiplier", Campaign.Current.SpeedUpMultiplier), ("mode_resets", TimeDriver.LastModeResets));
             float expected = (float)(days / ctx.Job.ExpectDaysInYear);
             // Ages are single precision around 30 to 100 years, so allow a few units in the last place.
             const float tolerance = 0.0005f;
