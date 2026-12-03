@@ -39,7 +39,7 @@ internal static class ModAccess
     public static int StatusInt(string key)
         => Status().TryGetValue(key, out string? v) && int.TryParse(v, out int n) ? n : -1;
 
-    private static string? Call(string method)
+    public static string? Call(string method)
     {
         Type? type = Assemblies().FirstOrDefault()?.GetType("WarbandDateTime.DateTimeCommands", throwOnError: false);
         MethodInfo? m = type?.GetMethod(method, BindingFlags.Public | BindingFlags.Static);

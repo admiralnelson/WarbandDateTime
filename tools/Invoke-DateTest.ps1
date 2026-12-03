@@ -46,6 +46,10 @@ param(
     # warbanddatetime.json only; the file in the repository keeps its default.
     [ValidateSet('fun', 'canonical')]
     [string]$Mode = 'fun',
+    # Rule values (docs/RESEARCH.md section 28): 'default' is the shipped file; 'calendar' switches every policy to
+    # "calendar" and turns the two pregnancy rules off, to test that the settings reach the rules.
+    [ValidateSet('default', 'calendar')]
+    [string]$Rules = 'default',
     # Phases to run, in order. A later phase loads the save of the one before it, so a subset must be a prefix.
     [string[]]$Phases = @('long1', 'vanilla', 'long2'),
     # Test names, or 'all'. Applied to every phase.
@@ -385,6 +389,9 @@ function Invoke-Phase($Plan) {
         "ages_out=$($Plan.AgesOut)"
         "profile=$Profile"
         "expect_mode=$Mode"
+        "rules_variant=$Rules"
+        "vanilla_days_in_year=$VanillaDaysInYear"
+        "vanilla_days_in_week=$(if ($Fast) { 3 } else { 7 })"
         "acceleration=$(if ($Fast) { 'fast' } else { 'default' })"
         "expect_assemblies=$ExpectAssemblies"
         "expect_start_date=$startDate"
@@ -661,6 +668,11 @@ try {
         Copy-ModuleFolder $modSource $modTarget
         $deployedConfig = Join-Path $modTarget 'warbanddatetime.json'
         $cfg.mode = $Mode
+        if ($Rules -eq 'calendar') {
+            $cfg.rules.scalePregnancyChance = $false
+            $cfg.rules.pregnancyMonths = 0
+            foreach ($policy in 'tournaments', 'persuasionRetry', 'tradeAgreement', 'storyTimeLimit') { $cfg.rules.$policy = 'calendar' }
+        }
         [IO.File]::WriteAllText($deployedConfig, ($cfg | ConvertTo-Json -Depth 5), (New-Object System.Text.UTF8Encoding($false)))
         Write-Step "deployed $modTarget"
         $testModDeployed = $true       # set before the copy: a half-finished copy must be cleaned up too

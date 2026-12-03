@@ -28,6 +28,8 @@ public sealed class WarbandDateTimeTestsSubModule : MBSubModuleBase
         new YearUnitsTest(),
         // Kills one wanderer for the obituary and opens the encyclopedia; before any game time passes.
         new DateTextTest(),
+        // Makes one woman pregnant and runs the game's delivery check on her; clock stopped.
+        new RulesTest(),
         // Runs one game day.
         new AgeingRateTest(),
         // Last: it ends the game and loads its own save, so a later test would run in the loaded game.
