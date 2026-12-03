@@ -1,5 +1,8 @@
 {
   "longYear": true,
+  "dateText": true,
+  "era": "AD",
+  "eraBefore": "BC",
   "normal": { "daysInWeek": 7, "weeksInSeason": 13 },
   "fast": { "daysInWeek": 4, "weeksInSeason": 6 }
 }

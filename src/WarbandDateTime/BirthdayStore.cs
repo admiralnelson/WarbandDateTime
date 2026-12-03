@@ -106,6 +106,7 @@ internal static class BirthdayStore
 
             VanillaDaysInYear = GameClock.VanillaDaysInYear();
             CurrentDaysInYear = CampaignTime.DaysInYear;
+            CalendarState.Refresh(campaign, VanillaDaysInYear);
             HeroesConvertedOnLoad = 0;
             SaveGetterCalls = 0;
 

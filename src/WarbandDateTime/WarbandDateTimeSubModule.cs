@@ -18,6 +18,7 @@ public sealed class WarbandDateTimeSubModule : MBSubModuleBase
         foreach (string warning in DateTimeConfigLoader.Warnings)
             Debug.Print($"{BirthdayStore.LogPrefix} config: {warning}");
         BirthdayStore.Apply();
+        DatePatches.Apply();
     }
 
     /// <summary>

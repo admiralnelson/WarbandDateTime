@@ -22,6 +22,9 @@ public class ConfigTests
         var defaults = new DateTimeConfig();
         Assert.Empty(warnings);
         Assert.Equal(defaults.LongYear, shipped.LongYear);
+        Assert.Equal(defaults.DateText, shipped.DateText);
+        Assert.Equal(defaults.Era, shipped.Era);
+        Assert.Equal(defaults.EraBefore, shipped.EraBefore);
         Assert.Equal(defaults.Normal.DaysInWeek, shipped.Normal.DaysInWeek);
         Assert.Equal(defaults.Normal.WeeksInSeason, shipped.Normal.WeeksInSeason);
         Assert.Equal(defaults.Fast.DaysInWeek, shipped.Fast.DaysInWeek);

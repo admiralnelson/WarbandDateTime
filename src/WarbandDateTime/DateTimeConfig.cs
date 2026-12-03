@@ -30,6 +30,15 @@ internal sealed class DateTimeConfig
     /// <summary>When false the mod leaves the year length alone.</summary>
     [JsonProperty("longYear")] public bool LongYear { get; set; } = true;
 
+    /// <summary>When false the vanilla "Summer 1, 1084" text stays.</summary>
+    [JsonProperty("dateText")] public bool DateText { get; set; } = true;
+
+    /// <summary>Text after the year. Empty hides it.</summary>
+    [JsonProperty("era")] public string Era { get; set; } = "AD";
+
+    /// <summary>Text after a year before year 1.</summary>
+    [JsonProperty("eraBefore")] public string EraBefore { get; set; } = "BC";
+
     /// <summary>Normal acceleration: 7 x 13 x 4 = 364 days.</summary>
     [JsonProperty("normal")] public YearShape Normal { get; set; } = new(7, 13);
 
@@ -98,6 +107,8 @@ internal static class DateTimeConfigLoader
             warnings.Add("fast: daysInWeek and weeksInSeason must be 1..100; using the default");
             parsed.Fast = defaults.Fast;
         }
+        parsed.Era ??= "";
+        parsed.EraBefore ??= "";
         return parsed;
     }
 }

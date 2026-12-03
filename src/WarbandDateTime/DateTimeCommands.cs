@@ -23,6 +23,11 @@ public static class DateTimeCommands
         sb.Append(" config_normal=").Append(config.Normal.DaysInWeek).Append('x').Append(config.Normal.WeeksInSeason);
         sb.Append(" config_fast=").Append(config.Fast.DaysInWeek).Append('x').Append(config.Fast.WeeksInSeason);
         sb.Append(" config_warnings=").Append(DateTimeConfigLoader.Warnings.Count);
+        sb.Append(" date_text=").Append(config.DateText);
+        sb.Append(" tostring_patched=").Append(DatePatches.ToStringPatched);
+        sb.Append(" day_text_patched=").Append(DatePatches.DayTextPatched);
+        sb.Append(" year_sites=").Append(DatePatches.YearSitesPatched);
+        sb.Append(" date_problems=").Append(DatePatches.Problems.Count);
 
         Campaign? campaign = Campaign.Current;
         if (campaign == null)
@@ -33,7 +38,8 @@ public static class DateTimeCommands
         sb.Append(" time_model=").Append(campaign.Models.CampaignTimeModel.GetType().Name);
         sb.Append(" converted_on_load=").Append(BirthdayStore.HeroesConvertedOnLoad);
         sb.Append(" save_getter_calls=").Append(BirthdayStore.SaveGetterCalls);
-        sb.Append(" errors=").Append(BirthdayStore.Errors);
+        sb.Append(" errors=").Append(BirthdayStore.Errors + DatePatches.Errors);
+        sb.Append(" year_offset=").Append(CalendarState.YearOffset);
         return sb.ToString();
     }
 
