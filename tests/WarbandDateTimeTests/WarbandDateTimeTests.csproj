@@ -23,6 +23,8 @@
 
   <!-- Game assemblies: compile against them, never copy them (Private=false). -->
   <ItemGroup>
+    <Reference Include="TaleWorlds.CampaignSystem.ViewModelCollection" HintPath="$(BannerlordBin)\TaleWorlds.CampaignSystem.ViewModelCollection.dll" Private="false" />
+    <Reference Include="TaleWorlds.Core.ViewModelCollection" HintPath="$(BannerlordBin)\TaleWorlds.Core.ViewModelCollection.dll" Private="false" />
     <Reference Include="TaleWorlds.CampaignSystem" HintPath="$(BannerlordBin)\TaleWorlds.CampaignSystem.dll" Private="false" />
     <Reference Include="TaleWorlds.Core" HintPath="$(BannerlordBin)\TaleWorlds.Core.dll" Private="false" />
     <Reference Include="TaleWorlds.DotNet" HintPath="$(BannerlordBin)\TaleWorlds.DotNet.dll" Private="false" />

@@ -34,6 +34,7 @@ internal static class BirthdayStore
     // State of the running campaign, set when its units are initialized.
     public static int VanillaDaysInYear { get; private set; }
     public static int CurrentDaysInYear { get; private set; }
+    public static int VanillaDaysInWeek { get; private set; }
     public static bool Scaled => VanillaDaysInYear > 0 && CurrentDaysInYear > 0 && VanillaDaysInYear != CurrentDaysInYear;
 
     // Counters for warbanddatetime.status and the in-game tests.
@@ -105,6 +106,7 @@ internal static class BirthdayStore
                 return;
 
             VanillaDaysInYear = GameClock.VanillaDaysInYear();
+            VanillaDaysInWeek = GameClock.VanillaDaysInWeek();
             CurrentDaysInYear = CampaignTime.DaysInYear;
             CalendarState.Refresh(campaign, VanillaDaysInYear);
             HeroesConvertedOnLoad = 0;

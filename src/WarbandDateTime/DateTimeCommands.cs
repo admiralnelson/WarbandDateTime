@@ -28,6 +28,8 @@ public static class DateTimeCommands
         sb.Append(" day_text_patched=").Append(DatePatches.DayTextPatched);
         sb.Append(" year_sites=").Append(DatePatches.YearSitesPatched);
         sb.Append(" date_problems=").Append(DatePatches.Problems.Count);
+        sb.Append(" absolute_year_methods=").Append(AbsoluteYearPatches.MethodsPatched);
+        sb.Append(" absolute_year_problems=").Append(AbsoluteYearPatches.Problems.Count);
 
         Campaign? campaign = Campaign.Current;
         if (campaign == null)

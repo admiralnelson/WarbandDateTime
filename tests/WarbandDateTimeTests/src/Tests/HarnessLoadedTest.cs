@@ -27,6 +27,14 @@ internal sealed class HarnessLoadedTest : SingleStepTest
         ctx.Result("harmony_loaded", expectMod, harmony != null, expectMod == (harmony != null),
             ("version", harmony?.GetName().Version?.ToString()), ("location", harmony?.Location));
 
+        // Modules the profile adds (StoryMode, NavalDLC): really loaded, not just named on the command line.
+        foreach (string name in ctx.Job.Get("expect_assemblies", "").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
+        {
+            bool loaded = AppDomain.CurrentDomain.GetAssemblies().Any(a => a.GetName().Name == name.Trim());
+            ctx.True("assembly_loaded_" + name.Trim(), loaded);
+        }
+        ctx.Info("profile", ctx.Job.Get("profile", "default"), ("acceleration", ctx.Job.Get("acceleration", "default")));
+
         ctx.Info("submodules", Module.CurrentModule.CollectSubModules().Select(s => s.GetType().FullName).ToArray());
         if (!expectMod)
             return;
@@ -42,6 +50,17 @@ internal sealed class HarnessLoadedTest : SingleStepTest
             ready == "True");
         ctx.Result("long_year_enabled", "True", status.TryGetValue("long_year", out string? on) ? on : null, on == "True");
         ctx.Result("config_warnings", "0", status.TryGetValue("config_warnings", out string? w) ? w : null, w == "0");
+        ctx.Result("tostring_patched", "True", status.TryGetValue("tostring_patched", out string? ts) ? ts : null, ts == "True");
+        ctx.Result("day_text_patched", "True", status.TryGetValue("day_text_patched", out string? dt) ? dt : null, dt == "True");
+        // 27 scene notification builders, the obituary and the kingdom creation text (RESEARCH section 11.2).
+        int sites = ModAccess.StatusInt("year_sites");
+        ctx.Result("year_sites_patched", ">= 29", sites, sites >= 29);
+        ctx.Result("date_problems", "0", status.TryGetValue("date_problems", out string? dp) ? dp : null, dp == "0");
+        // The backstory behaviour always; the NavalDLC quest too when that module is loaded.
+        int absolute = ModAccess.StatusInt("absolute_year_methods");
+        int wanted = ctx.Job.Get("expect_assemblies", "").Contains("NavalDLC") ? 2 : 1;
+        ctx.Result("absolute_year_methods_patched", wanted, absolute, absolute == wanted);
+        ctx.Result("absolute_year_problems", 0, ModAccess.StatusInt("absolute_year_problems"), ModAccess.StatusInt("absolute_year_problems") == 0);
 
         // Informational: whether the console sees the command (the collection time is not checked in the code).
         string viaConsole = CommandLineFunctionality.CallFunction("warbanddatetime.status", "", out bool found);

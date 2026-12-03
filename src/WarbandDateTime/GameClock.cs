@@ -70,4 +70,7 @@ internal static class GameClock
         var vanilla = new DefaultCampaignTimeModel();
         return vanilla.DaysInWeek * vanilla.WeeksInSeason * vanilla.SeasonsInYear;
     }
+
+    /// <summary>Days in a week of the unmodded game for the current campaign (7, or 3 in Fast mode).</summary>
+    public static int VanillaDaysInWeek() => new DefaultCampaignTimeModel().DaysInWeek;
 }

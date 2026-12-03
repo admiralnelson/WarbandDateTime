@@ -26,6 +26,8 @@ public sealed class WarbandDateTimeTestsSubModule : MBSubModuleBase
         // First in the campaign group: it compares with the previous phase, so no game time may pass before it.
         new AgesMatchTest(),
         new YearUnitsTest(),
+        // Kills one wanderer for the obituary and opens the encyclopedia; before any game time passes.
+        new DateTextTest(),
         // Runs one game day.
         new AgeingRateTest(),
         // Last: it ends the game and loads its own save, so a later test would run in the loaded game.

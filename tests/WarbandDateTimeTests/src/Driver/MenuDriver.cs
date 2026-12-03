@@ -41,9 +41,17 @@ internal static class MenuDriver
         yield return Step.Once("start_new_game", () =>
         {
             ctx.AtMenu = false;
-            MBGameManager.StartNewGame(new SandBoxGameManager(
-                () => new Campaign(CampaignGameMode.Campaign, new AdvancedStartOptionsData())));
-            ctx.Stage("new_campaign_requested");
+            bool fast = ctx.Job.Get("acceleration", "default").Equals("fast", StringComparison.OrdinalIgnoreCase);
+            MBGameManager.StartNewGame(new SandBoxGameManager(() =>
+            {
+                var campaign = new Campaign(CampaignGameMode.Campaign, new AdvancedStartOptionsData());
+                // The option screen normally sets this (CampaignOptions.cs:234). It must be set before
+                // CampaignTime.Initialize reads the time model (Campaign.cs:1297), so it is set on the new object.
+                if (fast)
+                    campaign.Options.AccelerationMode = GameAccelerationMode.Fast;
+                return campaign;
+            }));
+            ctx.Stage("new_campaign_requested", ("acceleration", fast ? "fast" : "default"));
         });
     }
 
