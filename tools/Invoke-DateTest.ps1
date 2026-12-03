@@ -756,6 +756,16 @@ finally {
             $exitCode = 2
             Write-Host "ERROR: config restore failed: $($_.Exception.Message). Backups: $bannerlordBackup, $engineBackup; marker $pendingMarker kept." -ForegroundColor Red
         }
+        try {
+            # The run may have written a test mode or test rule values into the deployed settings file. The module
+            # stays installed, so put the repository's file back: the game must not be left with test settings.
+            $deployed = Join-Path $modTarget 'warbanddatetime.json'
+            if ($testModDeployed -and (Test-Path -LiteralPath $deployed)) {
+                Copy-Item -LiteralPath $modConfig -Destination $deployed -Force -ErrorAction Stop
+                Write-Step "restored the default settings file in $modTarget"
+            }
+        }
+        catch { Write-Host "WARNING: could not restore $modTarget\warbanddatetime.json; run deploy.ps1 -Force. $($_.Exception.Message)" -ForegroundColor Yellow }
         try { if ($launchedAt) { Remove-RunSaves } }
         catch { Write-Host "WARNING: test save cleanup failed: $($_.Exception.Message)" -ForegroundColor Yellow }
         try {
