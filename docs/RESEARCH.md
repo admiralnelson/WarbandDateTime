@@ -1226,3 +1226,43 @@ open points of sections 20.6 and 22 for normal acceleration mode and the Native 
 Still unverified: Fast mode (section 21), a campaign with the life and death cycle disabled, StoryMode and NavalDLC,
 a save that moves after years of play (the year number and the story time limit, section 20.2), and another mod
 that replaces `CampaignTimeModel`.
+
+## 24. Date text in game, and absolute year constants (2026-12-03)
+
+Implemented and run in game (`docs/TESTING.md`, four profiles): the calendar of section 20.4, the `ToString` prefix,
+the day-text prefix and the `GetYear` transpiler of sections 6 and 11. Confirmed in game:
+
+| Point from section 9 | Result |
+|---|---|
+| Harmony can patch `CampaignTime.ToString()` (an override on a struct) | works; the prefix takes `ref CampaignTime __instance` |
+| The call-swap transpiler of 6.1 | works on all 29 methods found by the scan (27 notification builders, obituary, kingdom creation) |
+| Texts | `17 May 1084 AD`; `On 1 January, 1085, Zerosica married Lucon.`; `... died of natural causes in 1084 at the age of 23.` with engine year 250 |
+| Encyclopedia | history lines of hero, clan, kingdom and settlement pages show the new format; the screen opens and closes |
+| Fast mode | 96-day year, 8-day months, start on 7 March 1084; saves move to and from the 24-day vanilla year with ages kept |
+
+The era is shown in dates and left out of sentences (the first way of section 12.1).
+
+### 24.1 Absolute year constants
+
+Section 20.1 listed the saved values the game reads in years and missed a second kind: code that **builds** an
+absolute time from a year number of the vanilla calendar. Found by the in-game encyclopedia check, then by grep over
+every `CampaignTime.Years(` call:
+
+| Site | Code | With a 364-day year, unpatched |
+|---|---|---|
+| `BackstoryCampaignBehavior.OnNewGameCreated` (`:25-49`) | log entries at `Years(1075) + Weeks(3) + Days(2)` and `Years(1080) + Weeks(4) + Days(2)` | dated 825 engine years after the start: `23 March 1909 AD`, and never purged from the log |
+| `NavalDLC ... FreeTheSeaHoundsCaptivesQuest.CreateSeaHoundParty` (`:1012`) | `IgnoreByOtherPartiesTill(Years(999))` | year 999 is in the past in vanilla and in the future with a long year: the party would be ignored by everyone |
+
+All other `Years(` calls are durations or are relative to the engine year (`HeroHelper`), which is consistent.
+
+Fix (`AbsoluteYearPatches`): in those two methods the calls to `CampaignTime.Years` and `CampaignTime.Weeks` are
+redirected to factories that use the vanilla unit sizes, so the tick is the one the unmodded game produces. This
+keeps the rule that a save holds vanilla ticks.
+
+Consequence for display: the backstory events sit 327 and 754 days before the start, as in vanilla. Vanilla calls
+that 4 and 9 years; the long calendar calls it less than three years: the insult of "Summer 2, 1075" reads
+`20 April 1082 AD`. This is the same compression that an existing vanilla save shows when the mod is added
+(section 20.2), and the price of never changing ticks.
+
+A game update or another mod can add such a constant. The in-game test `date_text` fails when any log entry is dated
+after today, which catches the log case; other uses would need the grep again.

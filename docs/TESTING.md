@@ -45,6 +45,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\Invoke-DateTest.ps1 -D
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\Invoke-DateTest.ps1 -RestorePending
 ```
 
+`-Profile` selects the module set and the campaign options; each profile is a full three-phase run:
+
+| Profile | Modules (besides Harmony, the mod and the test module) | Campaign | Year with the mod / without |
+|---|---|---|---|
+| `default` | Native, SandBoxCore, Sandbox | sandbox, normal acceleration | 364 / 84 |
+| `fast` | the same | sandbox, Fast acceleration mode | 96 / 24 |
+| `story` | + StoryMode | sandbox (the story campaign itself is not driven) | 364 / 84 |
+| `naval` | + StoryMode, NavalDLC | sandbox | 364 / 84 |
+
 Other parameters: `-Tests`, `-TimeoutMinutes` (per phase, default 20), `-GameDir`, `-Configuration Debug|Release`,
 `-SkipBuild`, `-SkipUnitTests`, `-KeepTestModule`, `-KeepSaves`.
 
@@ -97,16 +106,36 @@ Run order in every phase: the menu test, then the campaign group.
 | `harness_loaded` | the mod assembly and Harmony are loaded exactly when the phase expects them; with the mod: one copy, from `Modules\WarbandDateTime`, patches attached, long year on, no config warnings |
 | `ages_match_previous_phase` | first in the campaign group, clock stopped: same campaign time, same start time, no hero missing or added, alive state kept, every age equal to the previous phase's file. Skipped with an info line in `long1` |
 | `year_units` | `CampaignTime.DaysInYear` is 364 with the mod and 84 without; life and death cycle enabled; living heroes exist, all ages within 0..max age, median age between 20 and 55; without the mod the start time equals the default model's; with the mod: no errors, and heroes were converted on load exactly when a save was loaded |
+| `date_text` | with the mod: today reads like `17 May 1084 AD` and a new campaign starts on the expected date; the year changes on 1 January; two years of days give distinct, well-formed dates; the scene notification sentence reads `On 1 January, 1085, X married Y.`; a wanderer is killed and his obituary carries the calendar year, not the engine year. Without the mod: the vanilla text is back. In both: no log entry is dated in the future; encyclopedia page view models (dead hero, ruler, clan, kingdom, town) show history dates in the right format and the hero page shows the obituary; the real encyclopedia screen opens on a ruler and closes |
 | `ageing_rate` | after one game day every living hero aged `1 / DaysInYear` years |
 | `save_roundtrip` | writes the ages file, saves, checks the save went through the patched getters (with the mod), ends the game, loads the save and compares every age again |
 
 ## 6. Not covered
 
-Fast acceleration mode (96-day year), a campaign with the life and death cycle disabled, a campaign played for
-years before the save moves, StoryMode and NavalDLC module sets, another mod that replaces `CampaignTimeModel`, and
-everything the prototype does not implement yet (date text, pregnancy, tournaments, the public API).
+A real story-mode campaign (the `story` and `naval` profiles load the modules but play a sandbox campaign) and the
+NavalDLC storyline quests, a campaign with the life and death cycle disabled, a campaign played for years before the
+save moves, a non-English game language (sentences are then not compared word for word), the map bar widget itself
+(it shows `CampaignTime.ToString`, which is tested), another mod that replaces `CampaignTimeModel`, and everything
+not implemented yet (pregnancy, tournaments, the public API).
 
 ## 7. Runs
+
+### 2026-12-03, date text build: all four profiles PASS, three phases each, 6/6 tests per phase
+
+| Profile | Run | Notes |
+|---|---|---|
+| `default` | `20261203-091541` | new campaign starts `17 May 1084 AD`; vanilla phase reads `Summer 2, 1084`; `long2` reads `19 May 1084 AD` |
+| `fast` | `20261203-092142` | 96-day year, starts `7 March 1084 AD`; vanilla phase runs a 24-day year; one game day adds 1/96 and 1/24 year; `long2` reads `1 April 1084 AD` (8-day months) |
+| `story` | `20261203-092733` | StoryMode assembly loaded in all phases |
+| `naval` | `20261203-093314` | StoryMode and NavalDLC loaded; 1,937 heroes compared; the NavalDLC quest patch attached (2 absolute-year methods) |
+
+In every profile: 29 year call sites patched, largest age difference between phases 0.0000076 year, no log entry in
+the future, obituary year 1084 while the engine year is 250 (271 in Fast mode), the encyclopedia opened and closed.
+
+Found by `date_text` in run `20261203-091218` and fixed before the runs above: a ruler's encyclopedia history line
+read `23 March 1909 AD`. The game writes backstory log entries with `CampaignTime.Years(1075)` and `Years(1080)`
+(RESEARCH section 24). The same run showed that a dead wanderer is not a valid encyclopedia link, so the test opens
+the screen on a living ruler.
 
 ### `20261203-085818`: PASS, all three phases 5/5
 

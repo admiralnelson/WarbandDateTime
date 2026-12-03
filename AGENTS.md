@@ -1,9 +1,9 @@
 # Agent guide: WarbandDateTime
 
 WarbandDateTime is a Bannerlord 1.5.7 mod that lengthens the campaign year so one game day is one calendar day, and
-will show dates as `3 January 1085 AD`. Read `docs/RESEARCH.md` first, from section 20 on for the current design:
+shows dates as `3 January 1085 AD`. Read `docs/RESEARCH.md` first, from section 20 on for the current design:
 every claim there cites decompiled code. The code so far is a prototype of the year length and the save conversion
-only (section 20.2); date text and the public API are not written yet.
+(section 20.2) and the date text (section 24); pregnancy, tournaments and the public API are not written yet.
 
 ## Where the game knowledge lives
 

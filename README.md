@@ -4,8 +4,8 @@ A Mount & Blade II: Bannerlord mod that shows campaign dates as `3 January 1085 
 seasons on the real-world months, a nine-month pregnancy, and an API other mods can use to set the era, month names,
 start date and pregnancy length, and to convert to and from `System.DateTime`.
 
-Status: prototype. The long year and the save conversion work and pass the in-game tests; date text, pregnancy,
-tournaments and the API are not written yet.
+Status: prototype. The long year, the save conversion and the date text work and pass the in-game tests in four
+module and option profiles; pregnancy, tournaments and the API are not written yet.
 
 ## Design in short
 
