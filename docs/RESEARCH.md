@@ -1360,7 +1360,7 @@ Found by grep over every use of `Years`, `YearsFromNow`, `ToYears`, `ToSeasons`,
 | 6 | Persuasion retry: courtship | `RomanceCampaignBehavior:188`, `ElapsedSeasonsUntilNow < 1` | 21 / 42 / 91 days | keep 21 days (call swap to a vanilla-season getter) |
 | 7 | Persuasion retry: defection | `LordDefectionCampaignBehavior:896`, same test | 21 / 42 / 91 days | keep 21 days |
 | 8 | Trade agreement length | `DefaultTradeAgreementModel:280`, `Years(1)` | 84 / 168 / 364 days | keep 84 days (vanilla-unit `Years`, as in section 24.1) |
-| 9 | Peace barter duration | `DiplomaticBartersBehavior:181`, `LordConversationsCampaignBehavior:2446`, `Years(1)` | 84 / 168 / 364 days | keep 84 days; what the duration is used for was not traced yet |
+| 9 | Peace barter duration | `DiplomaticBartersBehavior:181`, `LordConversationsCampaignBehavior:2446`, `Years(1)` | none: the value is stored in `PeaceBarterable.Duration` and never read (section 28) | nothing |
 | 10 | **Story mode time limit** (decision) | `FirstPhase.FirstPhaseEndTime` = start + `Years(20)`, the due date of the first-phase quests | 1,680 / 3,360 / 7,280 days | recommended: keep 1,680 days. The due date is stored in the quests, so a mode change would otherwise leave old and new quests with different limits; and removing the mod after long play would not hit the limit at once (section 20.2). The other choice is "20 years is 20 years" |
 | 11 | Log retention | 5 entries `Years(4)`, `CharacterBornLogEntry` `Years(27)`; the others are in days (the game itself writes `Days(1680)` and `Days(84)` elsewhere) | kept 2× / 4.33× longer | leave |
 | 12 | Incident "never again" cooldown | 69 incidents with `Years(1000)` | even longer | leave |
@@ -1407,3 +1407,133 @@ default mode are still open; the plan is to use the recommended options unless t
 
 For a total conversion that wants its own start year, the public API needs a way to set the mode and the year
 shown at the campaign start; today that year is derived from the vanilla start (section 20.2 rule 2).
+
+## 28. Rule patches and how the API exposes them (design, 2026-12-03)
+
+Design for rows 1, 2, 5 to 8 and 10 of section 26.3. Nothing here is implemented yet. Decided by the user: these
+rules are patched, and they are to be reachable through the mod's API.
+
+Correction to section 26.3 row 9: `PeaceBarterable.Duration` is assigned in the constructor and read nowhere in the
+decompile (grep over all assemblies), so the `Years(1)` passed to it has no effect. Row 9 needs no patch.
+
+### 28.1 Three mechanisms
+
+All are Harmony patches on vanilla methods. None adds a model, a behavior or saved data, so removing the mod removes
+them (section 15).
+
+| Mechanism | Used for | How |
+|---|---|---|
+| **Vanilla-unit call swap** | durations and cadences that should keep their vanilla length in days | a transpiler replaces one call inside one method: `CampaignTime.Years` / `Weeks` by factories using the vanilla unit sizes, `get_ElapsedSeasonsUntilNow` and `get_GetWeekOfSeason` by getters computed with the vanilla season length. The same transpiler as `AbsoluteYearPatches` (section 24.1), which becomes one entry of this table |
+| **Result postfix** | the pregnancy chance | multiplies the returned value |
+| **Guard prefix** | the pregnancy length | skips the original while the delivery is not due yet (section 8.4a) |
+
+Each rule reads its setting when it runs, so a setting can change during a session, and with the setting at "follow
+the calendar" the replacement returns exactly what the original would.
+
+### 28.2 Rules
+
+`V` = vanilla year length for the campaign (84, or 24 in Fast mode), `Y` = current year length.
+
+| Rule | Setting | Default | Hook | With the default |
+|---|---|---|---|---|
+| Pregnancy chance | `scalePregnancyChance` | true | postfix on `DefaultPregnancyModel.GetDailyChanceOfPregnancyForHero` | result × `V / Y`: children per mother stay at about 6 (26.1) |
+| Pregnancy length | `pregnancyMonths` | 9 (0 = vanilla length) | prefix on `PregnancyCampaignBehavior.CheckOffspringToDeliver`, postfix on `PregnancyLogEntry.KeepInHistoryTime` (sections 8.4a, 8.4b) | delivery `months / 12 × Y` days after conception: 63 days in vanilla mode, 126 in Fun, 273 in Canonical. The save keeps the vanilla due date |
+| Tournament cadence | `tournaments` | vanillaDays | call swap of `get_GetWeekOfSeason` in `DefaultTournamentModel.GetTournamentStartChance` | week of season modulo the vanilla weeks per season (3; 2 in Fast mode): a town is eligible 7 days in every 21, as in vanilla |
+| Persuasion retry, courtship | `persuasionRetry` | vanillaDays | call swap of `get_ElapsedSeasonsUntilNow` in `RomanceCampaignBehavior.IsPersuiasionAttemptInCooldown` | one vanilla season: 21 days |
+| Persuasion retry, defection | `persuasionRetry` | vanillaDays | the same in `LordDefectionCampaignBehavior.IsPersuiasionAttemptInCooldown` | 21 days |
+| Trade agreement length | `tradeAgreement` | vanillaDays | call swap of `CampaignTime.Years` in `DefaultTradeAgreementModel.GetTradeAgreementDurationInYears` | one vanilla year: 84 days |
+| Story mode time limit | `storyTimeLimit` | vanillaDays | call swap of `CampaignTime.Years` in `StoryMode ... FirstPhase.get_FirstPhaseEndTime` (only when StoryMode is loaded) | 20 vanilla years: 1,680 days, in every mode |
+| Backstory log dates, NavalDLC quest | none (always on) | | section 24.1 | vanilla ticks |
+
+Policy values: `vanillaDays` (keep the vanilla day count) or `calendar` (a season is the long season, a year is the
+long year). In vanilla mode (`Y = V`) both give the same result.
+
+What another mod replacing the model does: the hooks are on the `Default*` classes. A mod that subclasses a default
+model and calls `base` keeps the patch; a mod that replaces the model outright is in charge of that rule.
+
+### 28.3 Settings file
+
+```json
+{
+  "mode": "fun",
+  "rules": {
+    "scalePregnancyChance": true,
+    "pregnancyMonths": 9,
+    "tournaments": "vanillaDays",
+    "persuasionRetry": "vanillaDays",
+    "tradeAgreement": "vanillaDays",
+    "storyTimeLimit": "vanillaDays"
+  }
+}
+```
+
+### 28.4 API surface (extends section 14)
+
+The API is not written yet. This is the part of it that concerns modes and rules.
+
+```csharp
+namespace WarbandDateTime.Api
+{
+    public enum RulePolicy { VanillaDays, Calendar }
+
+    /// The values of 28.2. A mod changes them through Calendar.ConfigureRules.
+    public sealed class CalendarRules
+    {
+        public bool ScalePregnancyChance = true;
+        public float PregnancyMonths = 9f;                 // 0 = the vanilla length in days
+        public RulePolicy Tournaments, PersuasionRetry, TradeAgreement, StoryTimeLimit;   // default VanillaDays
+    }
+
+    public static class Calendar
+    {
+        // --- read, any time during a campaign ---
+        public static string Mode { get; }                 // "fun", "canonical", "vanilla", "custom"
+        public static int DaysInYear { get; }
+        public static int VanillaDaysInYear { get; }       // 84, or 24 in Fast acceleration mode
+        public static float YearScale { get; }             // DaysInYear / VanillaDaysInYear
+        public static CalendarRules Rules { get; }         // the values in effect (a copy)
+
+        // --- configure; highest priority wins, the user's file has the lowest ---
+        public static void RequestMode(string ownerModuleId, string mode, int priority = 0);            // before a campaign starts
+        public static void RequestYearShape(string ownerModuleId, int weeksPerSeason, int fastWeeksPerSeason, int priority = 0);
+        public static void RequestStartYear(string ownerModuleId, int yearShownAtCampaignStart, int priority = 0);
+        public static void ConfigureRules(string ownerModuleId, Action<CalendarRules> change, int priority = 0);  // any time
+
+        // --- helpers for a mod's own code: durations that must not grow with the year ---
+        public static CampaignTime VanillaYears(float years);
+        public static CampaignTime VanillaSeasons(float seasons);
+        public static CampaignTime VanillaWeeks(float weeks);
+        public static float ElapsedVanillaYears(CampaignTime since);
+        public static float ElapsedVanillaSeasons(CampaignTime since);
+
+        // --- ask the mod to apply the call swap of 28.1 to one more method ---
+        // For a compatibility patch: a method (of the game or of a third mod) that builds a time from an absolute
+        // year, or that should keep its vanilla length. Returns false when the method uses none of the swapped calls.
+        public static bool KeepVanillaUnits(System.Reflection.MethodBase method);
+    }
+}
+```
+
+Rules for the API, on top of section 14.1:
+
+- Nothing set through it is saved. A mod sets what it needs on every game start; the values live in static fields.
+- `RequestMode`, `RequestYearShape` and `RequestStartYear` take effect at the next campaign start or load, because the
+  year length is read once per campaign (section 1.2). Called during a campaign they apply to the next one. Changing
+  the year length between sessions is safe for the save (section 20.2).
+- `RequestYearShape` takes weeks per season only. The week length is not offered (section 26.1).
+- `RequestStartYear` is display only: it replaces the 1084 that the year offset is anchored to (section 20.2 rule 2).
+- `ConfigureRules` and `KeepVanillaUnits` work at any time.
+- A total conversion with a large map would call, for example, `RequestMode(id, "canonical")` and
+  `RequestStartYear(id, 1257)`.
+
+### 28.5 How each rule will be tested in game
+
+| Rule | Test |
+|---|---|
+| Pregnancy chance | for several married women, the model's result equals the vanilla formula recomputed in the test, times `V / Y` |
+| Pregnancy length | make a hero pregnant; with the stored due date moved to the past by less than the extra days, a delivery check must not deliver; moved further back, it must. Checked in the vanilla phase too, where the first case delivers |
+| Tournament cadence | the replacement getter over every day of one season: each of the three residues is selected on a third of the days, in runs of 7 days |
+| Persuasion retry | the two public `IsPersuiasionAttemptInCooldown` methods with attempt times 20 and 22 days ago: true, then false, in every mode |
+| Trade agreement | `GetTradeAgreementDurationInYears(...)` is 84 days (24 in Fast mode) |
+| Story limit | with StoryMode loaded: the patch is attached. The value itself needs a story campaign, which the harness does not start |
+| Policy `calendar` | one run with the policies switched, expecting the long values |
