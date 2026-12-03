@@ -1537,3 +1537,38 @@ Rules for the API, on top of section 14.1:
 | Trade agreement | `GetTradeAgreementDurationInYears(...)` is 84 days (24 in Fast mode) |
 | Story limit | with StoryMode loaded: the patch is attached. The value itself needs a story campaign, which the harness does not start |
 | Policy `calendar` | one run with the policies switched, expecting the long values |
+
+## 29. Rules implemented and run in game (2026-12-03)
+
+The rules of section 28.2 are implemented as designed and pass in game (`docs/TESTING.md`, test `rules`).
+
+Code layout, decided with the user: grouped by rule, not by mode.
+
+| Namespace | Content |
+|---|---|
+| `WarbandDateTime.Modes` | `ModePreset`: a mode is data, the year shape for normal and Fast acceleration plus the rule values it starts from |
+| `WarbandDateTime.Settings` | the settings file, and `ActiveRules`: the rule values in effect, in three layers (mode preset, then the `rules` object of the file, then run-time overrides for the future API) |
+| `WarbandDateTime.Rules` | `CalendarRule` (one class per rule, each with its Harmony patch), `CallSwap` (the shared transpiler), `VanillaUnits` (years, weeks and seasons in the unmodded unit sizes) |
+| `WarbandDateTime.Time` | year length, save conversion, fast-forward |
+| `WarbandDateTime.Dates` | calendar and date text |
+
+A rule reads `ActiveRules.Current` each time the game calls it, so the API can change a value during a session
+without re-patching. The story mode rule is one rule that reports "not applicable" when StoryMode is not loaded.
+
+Measured through the game's own models and behaviours:
+
+| Rule | Vanilla | Fun (168) | Canonical (364) | Fun in Fast mode (48) | Fun, policies `calendar` |
+|---|---|---|---|---|---|
+| Trade agreement | 84 days | 84 | 84 | 24 | 168 |
+| Persuasion retry (both) | 21 days | 21 | 21 | 6 | 42 |
+| Tournament week used per day of a season | 0,1,2 | 0,1,2,0,1,2 | 0,1,2 repeating over 13 weeks | 0,1,0,1 | 0,1,2,3,4,5 (no town eligible from week 3) |
+| Pregnancy chance factor | 1 | 0.5 | 0.231 | 0.5 | 1 (rule off) |
+| Pregnancy length | 36 days | 126 | 273 | 36 (vanilla Fast: 18) | 36 (rule off) |
+| Stored due date | conception + 36 | + 36 | + 36 | + 18 | + 36 |
+| Story limit patch | - | attached with StoryMode | attached with StoryMode | - | - |
+
+The pregnancy length was checked with the game's delivery check on a real pregnancy: one day past the stored due
+date the unmodded game delivers and the mod holds it back; past the full length the mod delivers.
+
+Not verified: the value of the story mode limit (needs a story campaign), a full pregnancy played through in real
+game time, and the long-term effect on clan sizes (only simulated, section 26.1).

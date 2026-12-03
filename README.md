@@ -4,8 +4,8 @@ A Mount & Blade II: Bannerlord mod that shows campaign dates as `3 January 1085 
 seasons on the real-world months, a nine-month pregnancy, and an API other mods can use to set the era, month names,
 start date and pregnancy length, and to convert to and from `System.DateTime`.
 
-Status: prototype. The long year, the save conversion and the date text work and pass the in-game tests in four
-module and option profiles; pregnancy, tournaments and the API are not written yet.
+Status: prototype. The long year, the save conversion, the date text, the two modes and the rules that depend on the
+year (pregnancy, tournaments, cooldowns) work and pass the in-game tests; the public API is not written yet.
 
 ## Design in short
 
@@ -15,7 +15,9 @@ module and option profiles; pregnancy, tournaments and the API are not written y
 - `mode` in `Module/warbanddatetime.json` picks the preset; `vanilla` keeps the 84-day year and changes only the text.
 - Saves stay in vanilla form: only hero birthdays depend on the year length, and they are converted on save and
   load. The mod can be added to a running campaign and removed again without a conversion step.
-- Pregnancy is nine months, by postponing delivery, not by changing stored due dates.
+- Pregnancy is nine calendar months, by postponing delivery, not by changing stored due dates; the chance per day is
+  scaled so families stay the size they are in vanilla. Tournaments, persuasion retries, trade agreements and the
+  story mode time limit keep their vanilla length in days (each can be switched to follow the calendar).
 - The era text ("AD"), month names and word order are settings, and other mods can set them through
   `WarbandDateTime.Api`.
 - The mod adds no data of its own to the save.

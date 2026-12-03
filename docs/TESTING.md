@@ -54,6 +54,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\Invoke-DateTest.ps1 -R
 | `story` | + StoryMode | sandbox (the story campaign itself is not driven) | 364 / 84 |
 | `naval` | + StoryMode, NavalDLC | sandbox | 364 / 84 |
 
+`-Mode fun|canonical` picks the year preset and `-Rules default|calendar` the rule values (`calendar` switches every
+policy over and turns the pregnancy rules off, to prove that the settings reach the rules). Both are written into
+the deployed copy of `warbanddatetime.json` only.
+
 Other parameters: `-Tests`, `-TimeoutMinutes` (per phase, default 20), `-GameDir`, `-Configuration Debug|Release`,
 `-SkipBuild`, `-SkipUnitTests`, `-KeepTestModule`, `-KeepSaves`.
 
@@ -108,6 +112,7 @@ Run order in every phase: the menu test, then the campaign group.
 | `ages_match_previous_phase` | first in the campaign group, clock stopped: same campaign time, same start time, no hero missing or added, alive state kept, every age equal to the previous phase's file. Skipped with an info line in `long1` |
 | `year_units` | `CampaignTime.DaysInYear` is 364 with the mod and 84 without; the fast-forward multiplier is 15 with the mod (state `scaled`) and 4 without; life and death cycle enabled; living heroes exist, all ages within 0..max age, median age between 20 and 55; without the mod the start time equals the default model's; with the mod: no errors, and heroes were converted on load exactly when a save was loaded |
 | `date_text` | with the mod: today reads like `17 May 1084 AD` and a new campaign starts on the expected date; the year changes on 1 January; two years of days give distinct, well-formed dates; the scene notification sentence reads `On 1 January, 1085, X married Y.`; a wanderer is killed and his obituary carries the calendar year, not the engine year. Without the mod: the vanilla text is back. In both: no log entry is dated in the future; encyclopedia page view models (dead hero, ruler, clan, kingdom, town) show history dates in the right format and the hero page shows the obituary; the real encyclopedia screen opens on a ruler and closes |
+| `rules` | section 28 of the research notes, through the game's own models and behaviours: trade agreement length; courtship and defection retry (locked just inside one season, free just past it); tournaments (no town outside its week has a chance, towns in their week do, and with the mod the week number for every day of a season); pregnancy chance for 40 women against the vanilla formula recomputed in the test; pregnancy length by making a woman pregnant, moving the stored due date into the past and running the game's delivery check; the pregnancy log entry's retention; with the mod, every rule attached and the story rule attached exactly when StoryMode is loaded |
 | `ageing_rate` | after one game day every living hero aged `1 / DaysInYear` years; the real seconds the day took are reported as information |
 | `save_roundtrip` | writes the ages file, saves, checks the save went through the patched getters (with the mod), ends the game, loads the save and compares every age again |
 
@@ -120,6 +125,19 @@ save moves, a non-English game language (sentences are then not compared word fo
 not implemented yet (pregnancy, tournaments, the public API).
 
 ## 7. Runs
+
+### 2026-12-03, rules: six runs PASS, three phases each, 7/7 per phase
+
+| Mode | Profile | Rules | Run |
+|---|---|---|---|
+| fun | `default` | default | `20261203-122144` |
+| canonical | `default` | default | `20261203-122739` |
+| fun | `fast` | default | `20261203-123254` |
+| canonical | `story` | default | `20261203-123820` |
+| fun | `naval` | default | `20261203-124342` |
+| fun | `default` | calendar | `20261203-125005` |
+
+The measured values are in `docs/RESEARCH.md` section 29.
 
 ### 2026-12-03, mode presets: both modes PASS in normal and Fast acceleration, three phases each, 6/6 per phase
 
