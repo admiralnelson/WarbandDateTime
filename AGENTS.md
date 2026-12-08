@@ -46,4 +46,4 @@ questions about game code and XML: `search_symbols`, `source`, `callers`, `calle
   two in sync.
 - Keep game-free logic in `YearMath` and `DateTimeConfigLoader.Parse` so it stays testable offline.
 - Mark anything not checked against code or in game as unverified.
-- Licence: GPLv3 (`LICENSE`).
+- Licence: AGPLv3 (`LICENSE`).

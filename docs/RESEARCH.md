@@ -555,7 +555,7 @@ First things to check with a prototype:
 | Every date string in the encyclopedia, quests and NPC talk follows the calendar | all sites listed | 11 |
 | API for third-party mods | designed | 14 |
 | Save compatible, can be added and removed | holds for everything except the options marked in 15 | 15 |
-| GPLv3 | `LICENSE` added; one decision open | 16 |
+| AGPLv3 | `LICENSE` added; one decision open | 16 |
 
 ## 11. Every place that shows a date (IL scan)
 
@@ -799,16 +799,18 @@ The rule from 8.6 still holds: no saveable type, no campaign behavior with `Sync
 
 ## 16. Licence
 
-`LICENSE` holds the GPLv3 text (from gnu.org). Notes, not legal advice:
+`LICENSE` holds the AGPLv3 text (from gnu.org). It replaced GPLv3 so that a service built on this code, such as a
+co-op server that players pay to use, has to offer its source to the players who use it over the network (AGPLv3
+section 13). Plain GPLv3 asks for source only when the program itself is distributed. Notes, not legal advice:
 
-- Harmony (`Lib.Harmony`) is MIT, which GPLv3 accepts.
-- The mod links to the game's proprietary assemblies. The usual practice for GPL game mods is an additional
-  permission under GPLv3 section 7 that allows combining the mod with the game and its official modules. Without it,
+- Harmony (`Lib.Harmony`) is MIT, which AGPLv3 accepts.
+- The mod links to the game's proprietary assemblies. The usual practice for GPL-family game mods is an additional
+  permission under section 7 that allows combining the mod with the game and its official modules. Without it,
   the licence text read strictly does not allow distributing the combined work.
-- **Open decision:** a mod that only calls the API from its own DLL. Under plain GPLv3 it is arguably a combined work
-  and would have to be GPL-compatible. If the intent is "copying this code requires open source, calling the API does
-  not", add a second section 7 permission for use of the `WarbandDateTime.Api` namespace, or put the API in a small
-  LGPLv3 assembly. If the intent is that dependents are open source too, plain GPLv3 already says so.
+- **Open decision:** a mod that only calls the API from its own DLL. Under plain AGPLv3 it is arguably a combined
+  work and would have to be AGPL-compatible. If the intent is "copying this code requires open source, calling the
+  API does not", add a second section 7 permission for use of the `WarbandDateTime.Api` namespace, or put the API in
+  a small LGPLv3 assembly. If the intent is that dependents are open source too, plain AGPLv3 already says so.
 
 ## 17. `System.DateTime`, leap years and the Julian calendar
 

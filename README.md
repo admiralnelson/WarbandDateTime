@@ -34,4 +34,4 @@ year (pregnancy, tournaments, cooldowns) work and pass the in-game tests; the pu
 
 ## Licence
 
-GPLv3, see [LICENSE](LICENSE). Section 16 of the research notes lists one open decision about API-only use.
+AGPLv3, see [LICENSE](LICENSE). Section 16 of the research notes lists one open decision about API-only use.
